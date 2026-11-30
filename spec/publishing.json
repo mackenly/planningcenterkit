@@ -1021,14 +1021,6 @@
         {
           "description": null,
           "example": "string",
-          "name": "attach_youtube_thumbnail_job_id",
-          "note": null,
-          "permissionLevel": "public",
-          "type": "string"
-        },
-        {
-          "description": null,
-          "example": "string",
           "name": "church_center_url",
           "note": null,
           "permissionLevel": "public",
