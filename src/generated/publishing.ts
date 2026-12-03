@@ -590,7 +590,6 @@ export interface EpisodeSchema {
          * or a signed_identifier from an existing File.
          */
         art: Record<string, unknown> | null;
-        attach_youtube_thumbnail_job_id: string | null;
         church_center_url: string | null;
         created_at: string | null;
         description: string | null;

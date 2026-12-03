@@ -721,7 +721,7 @@
           "type": "boolean"
         },
         {
-          "description": "If a contact_email is provided, we will display a contact button on the public page\nwhere potential members can ask questions before joining the group.",
+          "description": "If a contact_email is provided, we will display a contact button on the public page\nwhere potential members can ask questions before joining the group.\nMay contain multiple comma-separated email addresses.",
           "example": "string",
           "name": "contact_email",
           "note": null,
@@ -785,7 +785,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether or not events are visible to the public on Church Center",
+          "description": "Whether or not the group's events are visible to non-members on Church Center.\nOnly takes effect when the group itself is viewable on Church Center.",
           "example": true,
           "name": "events_listed",
           "note": null,
@@ -841,7 +841,7 @@
           "type": "string"
         },
         {
-          "description": "Whether or not group members can see other members' info",
+          "description": "Whether or not the member list is hidden from other members.\nWhen `true`, only leaders can see who is in the group.",
           "example": true,
           "name": "members_are_confidential",
           "note": null,
@@ -873,7 +873,7 @@
           "type": "string"
         },
         {
-          "description": "The public URL for the group on Church Center.",
+          "description": "The public URL for the group on Church Center.\n`null` when the group isn't viewable on Church Center, for example when it's private or archived.",
           "example": "string",
           "name": "public_church_center_web_url",
           "note": null,
@@ -897,7 +897,7 @@
           "type": "boolean"
         },
         {
-          "description": "A text summary of the group's typical meeting schedule.\nCan be a string like \"Sundays at 9:30am\" or \"Every other Tuesday at 7pm\".",
+          "description": "A text summary of the group's typical meeting schedule.\nCan be a string like \"Sundays at 9:30am\" or \"Every other Tuesday at 7pm\".\nIf the group has a structured meeting schedule, this returns a summary of it instead.",
           "example": "string",
           "name": "schedule",
           "note": null,
