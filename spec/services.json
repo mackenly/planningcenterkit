@@ -4551,7 +4551,7 @@
           "example": true,
           "name": "access_media_attachments",
           "note": null,
-          "permissionLevel": "scheduler_or_current",
+          "permissionLevel": "file_access_viewable_by_me",
           "type": "boolean"
         },
         {
@@ -4559,7 +4559,7 @@
           "example": true,
           "name": "access_plan_attachments",
           "note": null,
-          "permissionLevel": "scheduler_or_current",
+          "permissionLevel": "file_access_viewable_by_me",
           "type": "boolean"
         },
         {
@@ -4567,7 +4567,7 @@
           "example": true,
           "name": "access_song_attachments",
           "note": null,
-          "permissionLevel": "scheduler_or_current",
+          "permissionLevel": "file_access_viewable_by_me",
           "type": "boolean"
         },
         {
@@ -4583,7 +4583,7 @@
           "example": true,
           "name": "archived",
           "note": null,
-          "permissionLevel": "scheduler",
+          "permissionLevel": "account_status_viewable_by_me",
           "type": "boolean"
         },
         {
@@ -4719,7 +4719,7 @@
           "example": "string",
           "name": "max_permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -4727,7 +4727,7 @@
           "example": "string",
           "name": "max_plan_permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -4743,7 +4743,7 @@
           "example": "string",
           "name": "media_permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -4823,7 +4823,7 @@
           "example": "string",
           "name": "permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -4831,7 +4831,7 @@
           "example": "string",
           "name": "person_permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -4855,7 +4855,7 @@
           "example": "string",
           "name": "plan_permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -4919,7 +4919,7 @@
           "example": true,
           "name": "site_administrator",
           "note": null,
-          "permissionLevel": "scheduler",
+          "permissionLevel": "account_status_viewable_by_me",
           "type": "boolean"
         },
         {
@@ -4927,7 +4927,7 @@
           "example": "string",
           "name": "song_permissions",
           "note": null,
-          "permissionLevel": "viewer_or_current",
+          "permissionLevel": "permission_levels_viewable_by_me",
           "type": "string"
         },
         {
@@ -6221,6 +6221,14 @@
           "note": null,
           "permissionLevel": "public",
           "type": "boolean"
+        },
+        {
+          "description": "Only available when requested with the `?fields` param",
+          "example": "string",
+          "name": "responds_to_person_name",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
         },
         {
           "description": "Only available when requested with the `?fields` param",

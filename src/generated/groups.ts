@@ -489,6 +489,7 @@ export interface GroupSchema {
         /**
          * If a contact_email is provided, we will display a contact button on the public page
          * where potential members can ask questions before joining the group.
+         * May contain multiple comma-separated email addresses.
          */
         contact_email: string | null;
         /** The date and time the group was created. */
@@ -507,7 +508,10 @@ export interface GroupSchema {
          * A boolean representing whether or not direct messages are enabled for the group.
          */
         direct_messages_enabled: boolean | null;
-        /** Whether or not events are visible to the public on Church Center */
+        /**
+         * Whether or not the group's events are visible to non-members on Church Center.
+         * Only takes effect when the group itself is viewable on Church Center.
+         */
         events_listed: boolean | null;
         /**
          * The visibility of events for the group.
@@ -536,7 +540,10 @@ export interface GroupSchema {
          * Possible values: `physical` or `virtual`
          */
         location_type_preference: string | null;
-        /** Whether or not group members can see other members' info */
+        /**
+         * Whether or not the member list is hidden from other members.
+         * When `true`, only leaders can see who is in the group.
+         */
         members_are_confidential: boolean | null;
         /**
          * Whether or not members, not just leaders, can start new conversations in the group's Chat.
@@ -549,7 +556,10 @@ export interface GroupSchema {
         memberships_count: number | null;
         /** The name/title of the group. */
         name: string | null;
-        /** The public URL for the group on Church Center. */
+        /**
+         * The public URL for the group on Church Center.
+         * `null` when the group isn't viewable on Church Center, for example when it's private or archived.
+         */
         public_church_center_web_url: string | null;
         /**
          * Whether or not the group's meeting schedule is displayed on its public Church Center page.
@@ -562,6 +572,7 @@ export interface GroupSchema {
         /**
          * A text summary of the group's typical meeting schedule.
          * Can be a string like "Sundays at 9:30am" or "Every other Tuesday at 7pm".
+         * If the group has a structured meeting schedule, this returns a summary of it instead.
          */
         schedule: string | null;
         /**
@@ -634,6 +645,7 @@ export interface GroupSchema {
         /**
          * A text summary of the group's typical meeting schedule.
          * Can be a string like "Sundays at 9:30am" or "Every other Tuesday at 7pm".
+         * If the group has a structured meeting schedule, this returns a summary of it instead.
          */
         schedule?: string | null;
         /**

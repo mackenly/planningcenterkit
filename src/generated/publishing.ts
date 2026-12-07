@@ -17,9 +17,9 @@ export const publishingGraph = {
     version: '2024-03-25',
     rootVertex: 'organization',
     root: {
-        announcement_categories: { vertex: 'announcement_category', many: true, canCreate: false },
+        announcement_categories: { vertex: 'announcement_category', many: true, canCreate: true },
         announcement_settings: { vertex: 'announcement_settings', many: false, canCreate: false },
-        announcements: { vertex: 'announcement', many: true, canCreate: false },
+        announcements: { vertex: 'announcement', many: true, canCreate: true },
         channels: { vertex: 'channel', many: true, canCreate: true },
         episodes: { vertex: 'episode', many: true, canCreate: true },
         series: { vertex: 'series', many: true, canCreate: true },
@@ -33,16 +33,16 @@ export const publishingGraph = {
                 announcements_campuses: { vertex: 'announcements_campus', many: true, canCreate: false },
             },
             actions: [],
-            canUpdate: false,
-            canDelete: false,
+            canUpdate: true,
+            canDelete: true,
             canonicalPath: '/publishing/v2/announcements',
         },
         announcement_category: {
             type: 'AnnouncementCategory',
             edges: {},
             actions: [],
-            canUpdate: false,
-            canDelete: false,
+            canUpdate: true,
+            canDelete: true,
             canonicalPath: '/publishing/v2/announcement_categories',
         },
         announcement_settings: {
@@ -199,13 +199,38 @@ export interface AnnouncementSchema {
         church_center_url: string | null;
         featured: boolean | null;
         hide_at: string | null;
+        /**
+         * An image file object. When setting, pass an upload UUID from the Uploads API
+         * (https://api.planningcenteronline.com/docs/overview/file-uploads)
+         * or a signed_identifier from an existing File.
+         */
         image: Record<string, unknown> | null;
+        /**
+         * An external URL when link_type is blank. When link_type is set, the Church Center path of the
+         * linked page, such as `/episodes/123`. Set it yourself, because it is not built from
+         * link_resource_id. For `calendar_event`, the path comes from link_resource_id instead.
+         */
         link: string | null;
+        /**
+         * The id of the linked resource, such as a Group id when link_type is `group`. Required when
+         * link_type is set, except for `built_in_page` and `channel_latest`.
+         * Must be blank for an external link. For `sermon`, it is the id of the Episode, Series, or
+         * Channel that the path in link names.
+         */
         link_resource_id: number | null;
+        /**
+         * The kind of Church Center page the announcement links to. Leave it blank for an external link.
+         *
+         * Possible values: `sermon`, `channel_latest`, `custom_page`, `built_in_page`, `people_form`, `group`, `group_type`, `registration`, `calendar_event`
+         */
         link_type: string | null;
         position: number | null;
         show_at: string | null;
         status: string | null;
+        /**
+         * HTML, limited to paragraphs, line breaks, bold, and italics. On save, block tags such as div,
+         * li, and headings become paragraphs, and other tags are removed but keep their text. At most 500 characters of plain text.
+         */
         summary: string | null;
         title: string | null;
     };
@@ -220,9 +245,83 @@ export interface AnnouncementSchema {
     };
     whereOps: {};
     order: 'featured' | 'position' | 'show_at' | 'status' | 'title';
-    create: {};
-    update: {};
-    delete: false;
+    create: {
+        archived?: boolean | null;
+        attach_linked_resource_image?: unknown;
+        featured?: boolean | null;
+        hide_at?: string | null;
+        /**
+         * An image file object. When setting, pass an upload UUID from the Uploads API
+         * (https://api.planningcenteronline.com/docs/overview/file-uploads)
+         * or a signed_identifier from an existing File.
+         */
+        image?: Record<string, unknown> | null;
+        /**
+         * An external URL when link_type is blank. When link_type is set, the Church Center path of the
+         * linked page, such as `/episodes/123`. Set it yourself, because it is not built from
+         * link_resource_id. For `calendar_event`, the path comes from link_resource_id instead.
+         */
+        link?: string | null;
+        /**
+         * The id of the linked resource, such as a Group id when link_type is `group`. Required when
+         * link_type is set, except for `built_in_page` and `channel_latest`.
+         * Must be blank for an external link. For `sermon`, it is the id of the Episode, Series, or
+         * Channel that the path in link names.
+         */
+        link_resource_id?: number | null;
+        /**
+         * The kind of Church Center page the announcement links to. Leave it blank for an external link.
+         *
+         * Possible values: `sermon`, `channel_latest`, `custom_page`, `built_in_page`, `people_form`, `group`, `group_type`, `registration`, `calendar_event`
+         */
+        link_type?: string | null;
+        show_at?: string | null;
+        /**
+         * HTML, limited to paragraphs, line breaks, bold, and italics. On save, block tags such as div,
+         * li, and headings become paragraphs, and other tags are removed but keep their text. At most 500 characters of plain text.
+         */
+        summary?: string | null;
+        title?: string | null;
+    };
+    update: {
+        archived?: boolean | null;
+        attach_linked_resource_image?: unknown;
+        featured?: boolean | null;
+        hide_at?: string | null;
+        /**
+         * An image file object. When setting, pass an upload UUID from the Uploads API
+         * (https://api.planningcenteronline.com/docs/overview/file-uploads)
+         * or a signed_identifier from an existing File.
+         */
+        image?: Record<string, unknown> | null;
+        /**
+         * An external URL when link_type is blank. When link_type is set, the Church Center path of the
+         * linked page, such as `/episodes/123`. Set it yourself, because it is not built from
+         * link_resource_id. For `calendar_event`, the path comes from link_resource_id instead.
+         */
+        link?: string | null;
+        /**
+         * The id of the linked resource, such as a Group id when link_type is `group`. Required when
+         * link_type is set, except for `built_in_page` and `channel_latest`.
+         * Must be blank for an external link. For `sermon`, it is the id of the Episode, Series, or
+         * Channel that the path in link names.
+         */
+        link_resource_id?: number | null;
+        /**
+         * The kind of Church Center page the announcement links to. Leave it blank for an external link.
+         *
+         * Possible values: `sermon`, `channel_latest`, `custom_page`, `built_in_page`, `people_form`, `group`, `group_type`, `registration`, `calendar_event`
+         */
+        link_type?: string | null;
+        show_at?: string | null;
+        /**
+         * HTML, limited to paragraphs, line breaks, bold, and italics. On save, block tags such as div,
+         * li, and headings become paragraphs, and other tags are removed but keep their text. At most 500 characters of plain text.
+         */
+        summary?: string | null;
+        title?: string | null;
+    };
+    delete: true;
     actions: never;
     edges: {
         announcements_announcement_categories: { vertex: 'announcements_announcement_category'; many: true; filters: never; create: false };
@@ -246,9 +345,13 @@ export interface AnnouncementCategorySchema {
     where: {};
     whereOps: {};
     order: 'name';
-    create: {};
-    update: {};
-    delete: false;
+    create: {
+        name?: string | null;
+    };
+    update: {
+        name?: string | null;
+    };
+    delete: true;
     actions: never;
     edges: {};
 }
@@ -590,7 +693,6 @@ export interface EpisodeSchema {
          * or a signed_identifier from an existing File.
          */
         art: Record<string, unknown> | null;
-        attach_youtube_thumbnail_job_id: string | null;
         church_center_url: string | null;
         created_at: string | null;
         description: string | null;
@@ -671,7 +773,6 @@ export interface EpisodeSchema {
          * or a signed_identifier from an existing File.
          */
         art?: Record<string, unknown> | null;
-        attach_youtube_thumbnail?: unknown;
         channel_id?: string;
         description?: string | null;
         library_audio_url?: string | null;
@@ -701,7 +802,6 @@ export interface EpisodeSchema {
          * or a signed_identifier from an existing File.
          */
         art?: Record<string, unknown> | null;
-        attach_youtube_thumbnail?: unknown;
         channel_id?: string;
         description?: string | null;
         library_audio_url?: string | null;
@@ -1057,13 +1157,13 @@ export type PublishingSchema = {
 
 /** Edges available from the product root (`/publishing/v2`). */
 export type PublishingRoot = {
-    announcement_categories: { vertex: 'announcement_category'; many: true; filters: never; create: false };
+    announcement_categories: { vertex: 'announcement_category'; many: true; filters: never; create: true };
     announcement_settings: { vertex: 'announcement_settings'; many: false; filters: never; create: false };
     announcements: { vertex: 'announcement'; many: true; filters:
         | 'active'
         | 'active_and_scheduled'
         | 'archived'
-        | 'inactive'; create: false };
+        | 'inactive'; create: true };
     channels: { vertex: 'channel'; many: true; filters:
         | 'archived'
         | 'not_archived'
@@ -1126,7 +1226,9 @@ export type AnnouncementSettings = PcoResource<AnnouncementSettingsSchema>;
 export type AnnouncementSettingsAttributes = AnnouncementSettingsSchema['attributes'];
 
 /**
- * A AnnouncementsAnnouncementCategory resource.
+ * Puts an Announcement in an AnnouncementCategory. To add one, create or update the Announcement
+ * with an AnnouncementsAnnouncementCategory in `included` that sets the `announcement_category`
+ * relationship. To remove one, include it by id with the attribute `_destroy: true`.
  *
  * @see https://api.planningcenteronline.com/docs/apps/publishing/versions/2024-03-25/vertices/announcements_announcement_category
  */
@@ -1139,7 +1241,9 @@ export type AnnouncementsAnnouncementCategory = PcoResource<AnnouncementsAnnounc
 export type AnnouncementsAnnouncementCategoryAttributes = AnnouncementsAnnouncementCategorySchema['attributes'];
 
 /**
- * A AnnouncementsCampus resource.
+ * Assigns an Announcement to a Campus. To add one, create or update the Announcement with an
+ * AnnouncementsCampus in `included` that sets the `campus` relationship. To remove one, include
+ * it by id with the attribute `_destroy: true`.
  *
  * @see https://api.planningcenteronline.com/docs/apps/publishing/versions/2024-03-25/vertices/announcements_campus
  */

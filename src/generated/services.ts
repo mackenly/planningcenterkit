@@ -3161,6 +3161,8 @@ export interface PlanPersonSchema {
         photo_thumbnail: string | null;
         prepare_notification: boolean | null;
         /** Only available when requested with the `?fields` param */
+        responds_to_person_name: string | null;
+        /** Only available when requested with the `?fields` param */
         scheduled_by_is_eligible_for_responds_to: boolean | null;
         /** Only available when requested with the `?fields` param */
         scheduled_by_name: string | null;

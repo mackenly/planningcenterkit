@@ -1573,16 +1573,16 @@ export interface FormSubmissionSchema {
     attributes: {
         created_at: string | null;
         /**
-         * Only available when requested with the `?fields` param
+         * True when at least one of the submission's answers needs verification, for a new person and for an existing person. Answers to these field types need verification: phone number, address, birthday, gender, custom field, medical, marital status, anniversary, grade, primary campus, school, and household. A phone number answer needs verification only when the number is not already on the person's profile. A field left blank has no answer and doesn't count. A new person with an answer that needs verification has both `requires_verification` and `verified` set to true.
          *
-         * True if the form has fields requiring verification (contact info or household) and the submission is for an existing, untrusted person. Use `?fields[FormSubmission]=requires_verification` to opt into this attribute.
+         * Only available when requested with the `?fields` param
          */
         requires_verification: boolean | null;
         /** Only available when requested with the `?fields` param */
         selected_options_by_field: Record<string, unknown> | null;
         updated_at: string | null;
         /**
-         * True once the submitter has confirmed any verification-required answers. Auto-set to true when the submission creates a brand-new person; otherwise false until the submitter clicks the verification email.
+         * True once the submission's answers that need verification have been applied to the person's profile. Set automatically when the submission creates a new person and has an answer that needs verification. For an existing person, set when the person clicks the link in the verification email, or right away with no email when a logged-in person submits a Church Center form for themselves or a household member. Stays false when the submission has no answer that needs verification, for new and existing people alike. See `requires_verification`.
          */
         verified: boolean | null;
     };
@@ -4433,7 +4433,15 @@ export type FormFieldOptionAttributes = FormFieldOptionSchema['attributes'];
  *
  * The access token's user is recorded as the submitter, unless they are the person the submission is for. Profile updates from the submission are attributed to that user in the person's history.
  *
- * When the resolved person is brand new (created by this submission), profile updates happen immediately and the submission is auto-verified. When the resolved person already exists and the form contains verification-required fields, a verification email is sent first; profile updates apply only after the submitter clicks the verification link — matching the behavior of an unauthenticated Church Center submission.
+ * ### Verification
+ *
+ * Verification depends on the submission's answers, not on the form's fields. An answer needs verification when its field type is phone number, address, birthday, gender, custom field, medical, marital status, anniversary, grade, primary campus, school, or household. A phone number answer needs verification only when the number is not already on the person's profile. A field the submitter leaves blank has no answer, so it never needs verification.
+ *
+ * - **New person, with an answer that needs verification:** the submission is auto-verified (`verified` is `true`) and the profile updates from those answers apply immediately.
+ * - **Existing person, with an answer that needs verification:** a verification email is sent to the person, and `verified` stays `false` until they click the verification link. The profile updates from those answers apply only after verification. A phone number that is already on the profile doesn't need verification, so its location is updated right away.
+ * - **No answer that needs verification:** no verification email is sent and the submission is never verified, so `verified` stays `false`. This applies to new and existing people alike.
+ *
+ * This matches the behavior of an unauthenticated Church Center submission.
  *
  * @see https://api.planningcenteronline.com/docs/apps/people/versions/2026-10-05/vertices/form_submission
  */
