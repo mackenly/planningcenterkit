@@ -25,6 +25,7 @@ export const givingGraph = {
         funds: { vertex: 'fund', many: true, canCreate: true },
         in_kind_donations: { vertex: 'in_kind_donation', many: true, canCreate: true },
         labels: { vertex: 'label', many: true, canCreate: true },
+        payment_methods: { vertex: 'payment_method', many: true, canCreate: false },
         payment_sources: { vertex: 'payment_source', many: true, canCreate: true },
         people: { vertex: 'person', many: true, canCreate: false },
         pledge_campaigns: { vertex: 'pledge_campaign', many: true, canCreate: true },
@@ -150,11 +151,13 @@ export const givingGraph = {
         payment_method: {
             type: 'PaymentMethod',
             edges: {
+                person: { vertex: 'person', many: true, canCreate: false },
                 recurring_donations: { vertex: 'recurring_donation', many: true, canCreate: false },
             },
             actions: [],
             canUpdate: false,
             canDelete: false,
+            canonicalPath: '/giving/v2/payment_methods',
         },
         payment_source: {
             type: 'PaymentSource',
@@ -1108,7 +1111,7 @@ export interface PaymentMethodSchema {
          */
         created_at: string | null;
         /**
-         * For cards only. String representation of the expiration date in the `MM/YYYY` form (without leading zeros). Will be `null` for bank accounts.
+         * For cards only. String representation of the expiration date in the `MM/YYYY` form (without leading zeros). Will be `null` for bank accounts. Filters compare ISO 8601 dates against the last day of the expiration month, so `where[expiration][gte]=2026-12-01&where[expiration][lte]=2027-02-28` returns cards expiring from December 2026 through February 2027.
          */
         expiration: string | null;
         /**
@@ -1132,17 +1135,28 @@ export interface PaymentMethodSchema {
         /** For bank accounts only. Will be `null` for cards. */
         verified: boolean | null;
     };
-    relationships: never;
-    includes: never;
-    related: {};
-    where: {};
-    whereOps: {};
-    order: never;
+    relationships: 'person';
+    includes: 'person';
+    related: {
+        person: 'person';
+    };
+    where: {
+        created_at: string | Date;
+        expiration: string | Date;
+        updated_at: string | Date;
+    };
+    whereOps: {
+        created_at: 'gt' | 'gte' | 'lt' | 'lte';
+        expiration: 'gt' | 'gte' | 'lt' | 'lte';
+        updated_at: 'gt' | 'gte' | 'lt' | 'lte';
+    };
+    order: 'created_at' | 'expiration' | 'updated_at';
     create: {};
     update: {};
     delete: false;
     actions: never;
     edges: {
+        person: { vertex: 'person'; many: true; filters: never; create: false };
         recurring_donations: { vertex: 'recurring_donation'; many: true; filters: never; create: false };
     };
 }
@@ -1293,6 +1307,7 @@ export interface PersonSchema {
     };
     where: {
         first_name: string;
+        id: string;
         last_name: string;
     };
     whereOps: {};
@@ -1380,21 +1395,64 @@ export interface PledgeSchema {
 export interface PledgeCampaignSchema {
     type: 'PledgeCampaign';
     attributes: {
+        /**
+         * Whether the campaign accepts pledges. A `Pledge` can only be added to a campaign that accepts pledges. Defaults to `true`. Can't be turned off while the campaign has pledges.
+         */
+        accepts_pledges: boolean | null;
         created_at: string | null;
+        /** Optional. Up to 3,000 characters. */
         description: string | null;
+        /**
+         * How many people gave to the campaign’s fund during its donation period, counting the same donations as `received_total_cents`.
+         *
+         * Only available when requested with the `?fields` param
+         */
+        donor_count: number | null;
         ends_at: string | null;
         /**
          * Optional. During the donation period of this campaign, the running total of donations will be tracked against this number
          */
         goal_cents: number | null;
         goal_currency: string | null;
+        /**
+         * Write only. The ID of an image uploaded to https://upload.planningcenteronline.com/v2/files to show on the campaign’s page, or `null` to remove it. JPEG, PNG or GIF. Read it back with `image_url`.
+         */
+        image: string | null;
+        /** The image shown on the campaign’s page in Church Center. */
+        image_url: string | null;
         name: string | null;
+        /**
+         * How much of the campaign’s progress donors see in Church Center: `received` (the total received), `received_and_goal` (the total received and the goal) or `none`. A donor’s own pledge progress always shows. `received_and_goal` requires a goal. Defaults to `none`. When sent with `show_goal_in_church_center`, `progress_visibility` wins.
+         *
+         * Possible values: `received`, `received_and_goal`, or `none`
+         */
+        progress_visibility: string | null;
+        /** The link to the campaign’s page in Church Center. */
+        public_url: string | null;
+        /**
+         * Whether the campaign’s page is public in Church Center. Anyone with the link can see a public page. Can only be turned on while Giving is enabled in Church Center.
+         */
+        published: boolean | null;
+        /**
+         * When the campaign’s page was made public. Cleared when the page is made private.
+         */
+        published_at: string | null;
+        /**
+         * The total given to the campaign’s fund during its donation period. Only donations that succeeded count, not ones that are pending, failed, refunded or in dispute. A campaign with a campus only counts donations from that campus.
+         *
+         * Only available when requested with the `?fields` param
+         */
+        received_total_cents: number | null;
         received_total_from_pledges_cents: number | null;
         received_total_outside_of_pledges_cents: number | null;
         /**
-         * In addition to seeing their personal pledge progress within their donor profile, this option allows donors to see the the collective progress towards the campaign’s overall goal (if set).
+         * Whether donors see the campaign’s goal in Church Center. Requires a goal. Setting it to `true` sets `progress_visibility` to `received_and_goal`. Setting it to `false` on a campaign that shows its goal sets `progress_visibility` to `none`, and changes nothing on a campaign that doesn’t.
          */
         show_goal_in_church_center: boolean | null;
+        /**
+         * Whether the campaign’s page shows the total pledged. Only applies when the campaign accepts pledges.
+         */
+        show_pledged_total: boolean | null;
         starts_at: string | null;
         updated_at: string | null;
     };
@@ -1404,6 +1462,7 @@ export interface PledgeCampaignSchema {
         fund: 'fund';
     };
     where: {
+        accepts_pledges: boolean;
         ends_at: string | Date;
         fund_id: string | number;
         starts_at: string | Date;
@@ -1414,6 +1473,11 @@ export interface PledgeCampaignSchema {
     };
     order: 'ends_at' | 'starts_at';
     create: {
+        /**
+         * Whether the campaign accepts pledges. A `Pledge` can only be added to a campaign that accepts pledges. Defaults to `true`. Can't be turned off while the campaign has pledges.
+         */
+        accepts_pledges?: boolean | null;
+        /** Optional. Up to 3,000 characters. */
         description?: string | null;
         ends_at?: string | null;
         fund_id?: string;
@@ -1421,14 +1485,37 @@ export interface PledgeCampaignSchema {
          * Optional. During the donation period of this campaign, the running total of donations will be tracked against this number
          */
         goal_cents?: number | null;
+        /**
+         * Write only. The ID of an image uploaded to https://upload.planningcenteronline.com/v2/files to show on the campaign’s page, or `null` to remove it. JPEG, PNG or GIF. Read it back with `image_url`.
+         */
+        image?: string | null;
         name?: string | null;
         /**
-         * In addition to seeing their personal pledge progress within their donor profile, this option allows donors to see the the collective progress towards the campaign’s overall goal (if set).
+         * How much of the campaign’s progress donors see in Church Center: `received` (the total received), `received_and_goal` (the total received and the goal) or `none`. A donor’s own pledge progress always shows. `received_and_goal` requires a goal. Defaults to `none`. When sent with `show_goal_in_church_center`, `progress_visibility` wins.
+         *
+         * Possible values: `received`, `received_and_goal`, or `none`
+         */
+        progress_visibility?: string | null;
+        /**
+         * Whether the campaign’s page is public in Church Center. Anyone with the link can see a public page. Can only be turned on while Giving is enabled in Church Center.
+         */
+        published?: boolean | null;
+        /**
+         * Whether donors see the campaign’s goal in Church Center. Requires a goal. Setting it to `true` sets `progress_visibility` to `received_and_goal`. Setting it to `false` on a campaign that shows its goal sets `progress_visibility` to `none`, and changes nothing on a campaign that doesn’t.
          */
         show_goal_in_church_center?: boolean | null;
+        /**
+         * Whether the campaign’s page shows the total pledged. Only applies when the campaign accepts pledges.
+         */
+        show_pledged_total?: boolean | null;
         starts_at?: string | null;
     };
     update: {
+        /**
+         * Whether the campaign accepts pledges. A `Pledge` can only be added to a campaign that accepts pledges. Defaults to `true`. Can't be turned off while the campaign has pledges.
+         */
+        accepts_pledges?: boolean | null;
+        /** Optional. Up to 3,000 characters. */
         description?: string | null;
         ends_at?: string | null;
         fund_id?: string;
@@ -1436,11 +1523,29 @@ export interface PledgeCampaignSchema {
          * Optional. During the donation period of this campaign, the running total of donations will be tracked against this number
          */
         goal_cents?: number | null;
+        /**
+         * Write only. The ID of an image uploaded to https://upload.planningcenteronline.com/v2/files to show on the campaign’s page, or `null` to remove it. JPEG, PNG or GIF. Read it back with `image_url`.
+         */
+        image?: string | null;
         name?: string | null;
         /**
-         * In addition to seeing their personal pledge progress within their donor profile, this option allows donors to see the the collective progress towards the campaign’s overall goal (if set).
+         * How much of the campaign’s progress donors see in Church Center: `received` (the total received), `received_and_goal` (the total received and the goal) or `none`. A donor’s own pledge progress always shows. `received_and_goal` requires a goal. Defaults to `none`. When sent with `show_goal_in_church_center`, `progress_visibility` wins.
+         *
+         * Possible values: `received`, `received_and_goal`, or `none`
+         */
+        progress_visibility?: string | null;
+        /**
+         * Whether the campaign’s page is public in Church Center. Anyone with the link can see a public page. Can only be turned on while Giving is enabled in Church Center.
+         */
+        published?: boolean | null;
+        /**
+         * Whether donors see the campaign’s goal in Church Center. Requires a goal. Setting it to `true` sets `progress_visibility` to `received_and_goal`. Setting it to `false` on a campaign that shows its goal sets `progress_visibility` to `none`, and changes nothing on a campaign that doesn’t.
          */
         show_goal_in_church_center?: boolean | null;
+        /**
+         * Whether the campaign’s page shows the total pledged. Only applies when the campaign accepts pledges.
+         */
+        show_pledged_total?: boolean | null;
         starts_at?: string | null;
     };
     delete: true;
@@ -1629,6 +1734,7 @@ export type GivingRoot = {
     funds: { vertex: 'fund'; many: true; filters: never; create: true };
     in_kind_donations: { vertex: 'in_kind_donation'; many: true; filters: never; create: true };
     labels: { vertex: 'label'; many: true; filters: never; create: true };
+    payment_methods: { vertex: 'payment_method'; many: true; filters: never; create: false };
     payment_sources: { vertex: 'payment_source'; many: true; filters: never; create: true };
     people: { vertex: 'person'; many: true; filters: 'has_donated'; create: false };
     pledge_campaigns: { vertex: 'pledge_campaign'; many: true; filters: never; create: true };

@@ -59,7 +59,7 @@
           "type": "primary_key"
         },
         {
-          "description": null,
+          "description": "An image file object. When setting, pass an upload UUID from the Uploads API\n(https://api.planningcenteronline.com/docs/overview/file-uploads)\nor a signed_identifier from an existing File.",
           "example": {},
           "name": "image",
           "note": null,
@@ -67,7 +67,7 @@
           "type": "hash"
         },
         {
-          "description": null,
+          "description": "An external URL when link_type is blank. When link_type is set, the Church Center path of the\nlinked page, such as `/episodes/123`. Set it yourself, because it is not built from\nlink_resource_id. For `calendar_event`, the path comes from link_resource_id instead.",
           "example": "string",
           "name": "link",
           "note": null,
@@ -75,7 +75,7 @@
           "type": "string"
         },
         {
-          "description": null,
+          "description": "The id of the linked resource, such as a Group id when link_type is `group`. Required when\nlink_type is set, except for `built_in_page` and `channel_latest`.\nMust be blank for an external link. For `sermon`, it is the id of the Episode, Series, or\nChannel that the path in link names.",
           "example": 1,
           "name": "link_resource_id",
           "note": null,
@@ -83,7 +83,7 @@
           "type": "integer"
         },
         {
-          "description": null,
+          "description": "The kind of Church Center page the announcement links to. Leave it blank for an external link.\n\nPossible values: `sermon`, `channel_latest`, `custom_page`, `built_in_page`, `people_form`, `group`, `group_type`, `registration`, `calendar_event`",
           "example": "string",
           "name": "link_type",
           "note": null,
@@ -115,7 +115,7 @@
           "type": "string"
         },
         {
-          "description": null,
+          "description": "HTML, limited to paragraphs, line breaks, bold, and italics. On save, block tags such as div,\nli, and headings become paragraphs, and other tags are removed but keep their text. At most 500 characters of plain text.",
           "example": "string",
           "name": "summary",
           "note": null,
@@ -172,9 +172,9 @@
       ],
       "path": "/publishing/v2/announcements",
       "permissions": {
-        "canCreate": false,
-        "canDestroy": false,
-        "canUpdate": false,
+        "canCreate": true,
+        "canDestroy": true,
+        "canUpdate": true,
         "createAssignable": [
           "archived",
           "attach_linked_resource_image",
@@ -244,9 +244,9 @@
       ],
       "path": "/publishing/v2/announcement_categories",
       "permissions": {
-        "canCreate": false,
-        "canDestroy": false,
-        "canUpdate": false,
+        "canCreate": true,
+        "canDestroy": true,
+        "canUpdate": true,
         "createAssignable": [
           "name"
         ],
@@ -317,7 +317,7 @@
       ],
       "collectionOnly": false,
       "deprecated": false,
-      "description": null,
+      "description": "Puts an Announcement in an AnnouncementCategory. To add one, create or update the Announcement\nwith an AnnouncementsAnnouncementCategory in `included` that sets the `announcement_category`\nrelationship. To remove one, include it by id with the attribute `_destroy: true`.",
       "edges": [
         {
           "deprecated": false,
@@ -327,7 +327,7 @@
           "id": "announcementcategory-announcementsannouncementcategory-announcement_category",
           "name": "announcement_category",
           "path": "/publishing/v2/announcements/{announcement_id}/announcements_announcement_categories/{announcements_announcement_category_id}/announcement_category",
-          "post": false,
+          "post": true,
           "response": "collection"
         }
       ],
@@ -376,7 +376,7 @@
       ],
       "collectionOnly": false,
       "deprecated": false,
-      "description": null,
+      "description": "Assigns an Announcement to a Campus. To add one, create or update the Announcement with an\nAnnouncementsCampus in `included` that sets the `campus` relationship. To remove one, include\nit by id with the attribute `_destroy: true`.",
       "edges": [],
       "includes": [],
       "name": "AnnouncementsCampus",
@@ -1021,14 +1021,6 @@
         {
           "description": null,
           "example": "string",
-          "name": "attach_youtube_thumbnail_job_id",
-          "note": null,
-          "permissionLevel": "public",
-          "type": "string"
-        },
-        {
-          "description": null,
-          "example": "string",
           "name": "church_center_url",
           "note": null,
           "permissionLevel": "public",
@@ -1328,7 +1320,6 @@
         "canUpdate": true,
         "createAssignable": [
           "art",
-          "attach_youtube_thumbnail",
           "channel_id",
           "description",
           "library_audio_url",
@@ -1344,7 +1335,6 @@
         "edges": [],
         "updateAssignable": [
           "art",
-          "attach_youtube_thumbnail",
           "channel_id",
           "description",
           "library_audio_url",
@@ -1807,7 +1797,7 @@
           "id": "announcementcategory-organization-announcement_categories",
           "name": "announcement_categories",
           "path": "/publishing/v2/announcement_categories",
-          "post": false,
+          "post": true,
           "response": "collection"
         },
         {
@@ -1834,7 +1824,7 @@
           "id": "announcement-organization-announcements",
           "name": "announcements",
           "path": "/publishing/v2/announcements",
-          "post": false,
+          "post": true,
           "response": "collection"
         },
         {

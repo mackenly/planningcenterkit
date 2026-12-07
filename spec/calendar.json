@@ -290,6 +290,17 @@
           "deprecated": false,
           "details": null,
           "filters": [],
+          "head": "calendar_access_grant",
+          "id": "calendaraccessgrant-calendar-calendar_access_grants",
+          "name": "calendar_access_grants",
+          "path": "/calendar/v2/calendars/{calendar_id}/calendar_access_grants",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
           "head": "event",
           "id": "event-calendar-events",
           "name": "events",
@@ -328,6 +339,68 @@
       },
       "queries": [],
       "relationships": [],
+      "resourceOnly": false
+    },
+    "calendar_access_grant": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": "When the person was granted access to the calendar",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "created_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": null,
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        }
+      ],
+      "collectionOnly": false,
+      "deprecated": false,
+      "description": "Grants a specific person access to a Calendar whose access is restricted.\nOnly event administrators can read a calendar's grants.",
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "person",
+          "id": "person-calendaraccessgrant-grantee",
+          "name": "grantee",
+          "path": "/calendar/v2/calendars/{calendar_id}/calendar_access_grants/{calendar_access_grant_id}/grantee",
+          "post": false,
+          "response": "collection"
+        }
+      ],
+      "includes": [
+        "grantee"
+      ],
+      "name": "CalendarAccessGrant",
+      "orders": [],
+      "path": "/calendar/v2/calendars/{calendar_id}/calendar_access_grants",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [],
+      "relationships": [
+        {
+          "association": "to_one",
+          "graphType": "Person",
+          "name": "grantee",
+          "note": null,
+          "polymorphic": null
+        }
+      ],
       "resourceOnly": false
     },
     "conflict": {
@@ -2324,6 +2397,14 @@
     "person": {
       "actions": [],
       "attributes": [
+        {
+          "description": "Indicates whether an approval group of the person approves event requests from a form or a calendar\n\n\nOnly available when requested with the `?fields` param",
+          "example": true,
+          "name": "approves_event_requests",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
         {
           "description": "Path to where the avatar image is stored",
           "example": "string",
