@@ -3161,6 +3161,8 @@ export interface PlanPersonSchema {
         photo_thumbnail: string | null;
         prepare_notification: boolean | null;
         /** Only available when requested with the `?fields` param */
+        responds_to_person_name: string | null;
+        /** Only available when requested with the `?fields` param */
         scheduled_by_is_eligible_for_responds_to: boolean | null;
         /** Only available when requested with the `?fields` param */
         scheduled_by_name: string | null;
@@ -3840,6 +3842,7 @@ export interface SignupSheetSchema {
         group_key: string | null;
         plan_title: string | null;
         position_name: string | null;
+        short_dates: string | null;
         sort_date: string | null;
         sort_index: number | null;
         team_name: string | null;

@@ -262,7 +262,7 @@ export type AvailableEvent = PcoResource<AvailableEventSchema>;
 export type AvailableEventAttributes = AvailableEventSchema['attributes'];
 
 /**
- * A Delivery resource.
+ * One attempt to deliver an event, with the request sent and the response received.
  *
  * @see https://api.planningcenteronline.com/docs/apps/webhooks/versions/2022-10-20/vertices/delivery
  */
@@ -275,7 +275,7 @@ export type Delivery = PcoResource<DeliverySchema>;
 export type DeliveryAttributes = DeliverySchema['attributes'];
 
 /**
- * A Event resource.
+ * An occurrence of a subscribed event, queued for delivery to one subscription.
  *
  * @see https://api.planningcenteronline.com/docs/apps/webhooks/versions/2022-10-20/vertices/event
  */
@@ -288,7 +288,7 @@ export type Event = PcoResource<EventSchema>;
 export type EventAttributes = EventSchema['attributes'];
 
 /**
- * A Organization resource.
+ * The Planning Center organization for this request.
  *
  * @see https://api.planningcenteronline.com/docs/apps/webhooks/versions/2022-10-20/vertices/organization
  */
@@ -301,7 +301,7 @@ export type Organization = PcoResource<OrganizationSchema>;
 export type OrganizationAttributes = OrganizationSchema['attributes'];
 
 /**
- * A WebhookSubscription resource.
+ * A URL that receives deliveries for one event name. Lists only the subscriptions you created.
  *
  * @see https://api.planningcenteronline.com/docs/apps/webhooks/versions/2022-10-20/vertices/webhook_subscription
  */

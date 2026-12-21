@@ -173,7 +173,7 @@
       ],
       "collectionOnly": false,
       "deprecated": false,
-      "description": null,
+      "description": "One attempt to deliver an event, with the request sent and the response received.",
       "edges": [],
       "includes": [],
       "name": "Delivery",
@@ -268,7 +268,7 @@
       ],
       "collectionOnly": false,
       "deprecated": false,
-      "description": null,
+      "description": "An occurrence of a subscribed event, queued for delivery to one subscription.",
       "edges": [
         {
           "deprecated": false,
@@ -340,7 +340,7 @@
       ],
       "collectionOnly": false,
       "deprecated": false,
-      "description": null,
+      "description": "The Planning Center organization for this request.",
       "edges": [
         {
           "deprecated": false,
@@ -458,7 +458,7 @@
       ],
       "collectionOnly": false,
       "deprecated": false,
-      "description": null,
+      "description": "A URL that receives deliveries for one event name. Lists only the subscriptions you created.",
       "edges": [
         {
           "deprecated": false,

@@ -163,7 +163,7 @@
       "actions": [],
       "attributes": [
         {
-          "description": "Whether or not enrollment has been closed automatically due to set limits",
+          "description": "Whether or not enrollment has been closed automatically because a limit was reached or the group was archived",
           "example": true,
           "name": "auto_closed",
           "note": null,
@@ -171,7 +171,7 @@
           "type": "boolean"
         },
         {
-          "description": "Brief description as to which limit automatically closed enrollment",
+          "description": "Brief description of why enrollment was closed automatically (date limit, member limit, or archived). `null` when enrollment wasn't closed automatically",
           "example": "string",
           "name": "auto_closed_reason",
           "note": null,
@@ -187,7 +187,7 @@
           "type": "string"
         },
         {
-          "description": "Date when enrollment should automatically close",
+          "description": "Date when enrollment should automatically close. `null` means there is no date limit",
           "example": "string",
           "name": "date_limit",
           "note": null,
@@ -211,7 +211,7 @@
           "type": "primary_key"
         },
         {
-          "description": "Total number of members allowed before enrollment should automatically close",
+          "description": "Total number of members allowed before enrollment should automatically close. `null` means there is no limit",
           "example": 1,
           "name": "member_limit",
           "note": null,
@@ -235,7 +235,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether or not the `member_limit` has been reached",
+          "description": "Whether or not the `member_limit` has been reached. Includes pending membership requests when `member_limit_include_pending` is `true`",
           "example": true,
           "name": "member_limit_reached",
           "note": null,
@@ -243,7 +243,7 @@
           "type": "boolean"
         },
         {
-          "description": "Current enrollment status. Possible values:\n\n* `open` - strategy is not `closed` and no limits have been reached\n* `closed` - strategy is `closed` _or_ limits have been reached\n* `full` - member limit has been reached\n* `private` - group is unlisted",
+          "description": "Current enrollment status. Possible values:\n\n* `open` - accepting members\n* `closed` - strategy is `closed` or the `date_limit` has passed\n* `full` - the `member_limit` has been reached\n* `private` - the group is private or archived",
           "example": "string",
           "name": "status",
           "note": null,
@@ -291,7 +291,7 @@
       "actions": [],
       "attributes": [
         {
-          "description": "The date and time leaders were last asked to take attendance for this event.",
+          "description": "The date and time leaders were last asked to take attendance for this event. `null` if they haven't been asked, or if the event was rescheduled since they were last asked.",
           "example": "2000-01-01T12:00:00Z",
           "name": "attendance_last_requested_at",
           "note": null,
@@ -299,7 +299,7 @@
           "type": "date_time"
         },
         {
-          "description": "This is a group setting that applies to all the events in the group.\nIf selected, an email will be sent to the primary email address of the group leader\n60 minutes before the event start time, asking them to report attendance.",
+          "description": "This is a group setting that applies to all the events in the group. If `true`, group leaders and attendance takers are emailed shortly before the event starts, asking them to report attendance.",
           "example": true,
           "name": "attendance_requests_enabled",
           "note": null,
@@ -307,7 +307,7 @@
           "type": "boolean"
         },
         {
-          "description": "If `true`, we send an event remind some specified time before the event starts\nto all members in the group.",
+          "description": "If `true`, an event reminder will be sent to all members of the group before the event starts.",
           "example": true,
           "name": "automated_reminder_enabled",
           "note": null,
@@ -355,7 +355,7 @@
           "type": "primary_key"
         },
         {
-          "description": "The image for the event.",
+          "description": "A hash of event image URLs. The keys are `thumbnail`, `medium`, and `original`. Repeating events use the image set on their series.",
           "example": {},
           "name": "image",
           "note": null,
@@ -395,7 +395,7 @@
           "type": "boolean"
         },
         {
-          "description": "The date and time reminders were sent for this event.",
+          "description": "The date and time a reminder was most recently sent for this event. `null` if no reminder has been sent, or if the automated reminder time changed since the last one was sent.",
           "example": "2000-01-01T12:00:00Z",
           "name": "reminders_sent_at",
           "note": null,
@@ -435,7 +435,7 @@
           "type": "date_time"
         },
         {
-          "description": "The URL for the virtual location. Typically we don't show this URL unless\nunless the location_type_preference is \"virtual\".",
+          "description": "The URL for the virtual location. Only visible to administrators and members of the group; otherwise `null`.",
           "example": "string",
           "name": "virtual_location_url",
           "note": null,
@@ -443,7 +443,7 @@
           "type": "string"
         },
         {
-          "description": "The number of visitors who attended the event. These are people who are not\nmembers of the group.",
+          "description": "The number of unnamed visitors counted at the event, in addition to visitors recorded individually as attendances. `null` if never set.",
           "example": 1,
           "name": "visitors_count",
           "note": null,
@@ -645,7 +645,7 @@
       "relationships": [
         {
           "association": "to_one",
-          "graphType": "Annotatable",
+          "graphType": "Event",
           "name": "annotatable",
           "note": null,
           "polymorphic": null
@@ -721,7 +721,7 @@
           "type": "boolean"
         },
         {
-          "description": "If a contact_email is provided, we will display a contact button on the public page\nwhere potential members can ask questions before joining the group.",
+          "description": "If a contact_email is provided, we will display a contact button on the public page\nwhere potential members can ask questions before joining the group.\nMay contain multiple comma-separated email addresses.",
           "example": "string",
           "name": "contact_email",
           "note": null,
@@ -785,7 +785,7 @@
           "type": "boolean"
         },
         {
-          "description": "Whether or not events are visible to the public on Church Center",
+          "description": "Whether or not the group's events are visible to non-members on Church Center.\nOnly takes effect when the group itself is viewable on Church Center.",
           "example": true,
           "name": "events_listed",
           "note": null,
@@ -841,7 +841,7 @@
           "type": "string"
         },
         {
-          "description": "Whether or not group members can see other members' info",
+          "description": "Whether or not the member list is hidden from other members.\nWhen `true`, only leaders can see who is in the group.",
           "example": true,
           "name": "members_are_confidential",
           "note": null,
@@ -873,7 +873,7 @@
           "type": "string"
         },
         {
-          "description": "The public URL for the group on Church Center.",
+          "description": "The public URL for the group on Church Center.\n`null` when the group isn't viewable on Church Center, for example when it's private or archived.",
           "example": "string",
           "name": "public_church_center_web_url",
           "note": null,
@@ -897,7 +897,7 @@
           "type": "boolean"
         },
         {
-          "description": "A text summary of the group's typical meeting schedule.\nCan be a string like \"Sundays at 9:30am\" or \"Every other Tuesday at 7pm\".",
+          "description": "A text summary of the group's typical meeting schedule.\nCan be a string like \"Sundays at 9:30am\" or \"Every other Tuesday at 7pm\".\nIf the group has a structured meeting schedule, this returns a summary of it instead.",
           "example": "string",
           "name": "schedule",
           "note": null,
@@ -1316,7 +1316,7 @@
           "type": "string"
         },
         {
-          "description": "A JSON object of default settings for groups of this type.",
+          "description": "A JSON object of default settings for groups of this type. Only returned to administrators and managers of this group type.",
           "example": "string",
           "name": "default_group_settings",
           "note": null,
@@ -1324,7 +1324,7 @@
           "type": "string"
         },
         {
-          "description": "A description of the group type",
+          "description": "A description of the group type. Can contain HTML markup.",
           "example": "string",
           "name": "description",
           "note": null,
@@ -1364,7 +1364,7 @@
           "type": "integer"
         },
         {
-          "description": "The public URL for the group on Church Center.",
+          "description": "The public URL for the group type's list of groups on Church Center.",
           "example": "string",
           "name": "public_church_center_web_url",
           "note": null,
@@ -1998,7 +1998,8 @@
           "details": "events of groups which this person is a member",
           "filters": [
             "canceled",
-            "not_canceled"
+            "not_canceled",
+            "rsvp_response"
           ],
           "head": "event",
           "id": "event-person-events",
@@ -2104,7 +2105,7 @@
           "type": "string"
         },
         {
-          "description": "Possible values: `leaders` or `members`",
+          "description": "Who can see this resource within its groups: `leaders` only, or all `members`.\n\n\nPossible values: `leaders` or `members`",
           "example": "value",
           "name": "visibility",
           "note": null,
@@ -2265,7 +2266,7 @@
           "type": "string"
         },
         {
-          "description": "The position of the tag in relation to other tags",
+          "description": "The position of the tag in relation to other tags in the same tag group",
           "example": 1,
           "name": "position",
           "note": null,

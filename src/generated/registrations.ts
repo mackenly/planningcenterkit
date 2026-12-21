@@ -25,6 +25,55 @@ export const registrationsGraph = {
         signups: { vertex: 'signup', many: true, canCreate: false },
     },
     vertices: {
+        assignment: {
+            type: 'Assignment',
+            edges: {
+                assignment_area: { vertex: 'assignment_area', many: true, canCreate: false },
+                assignment_type: { vertex: 'assignment_type', many: true, canCreate: false },
+                attendee: { vertex: 'attendee', many: true, canCreate: false },
+            },
+            actions: [],
+            canUpdate: false,
+            canDelete: false,
+        },
+        assignment_area: {
+            type: 'AssignmentArea',
+            edges: {
+                assignments: { vertex: 'assignment', many: true, canCreate: false },
+            },
+            actions: [],
+            canUpdate: false,
+            canDelete: false,
+        },
+        assignment_type: {
+            type: 'AssignmentType',
+            edges: {
+                assignment_areas: { vertex: 'assignment_area', many: true, canCreate: false },
+            },
+            actions: [],
+            canUpdate: false,
+            canDelete: false,
+        },
+        attendance_record: {
+            type: 'AttendanceRecord',
+            edges: {
+                attendance_report: { vertex: 'attendance_report', many: true, canCreate: false },
+                attendee: { vertex: 'attendee', many: true, canCreate: false },
+            },
+            actions: [],
+            canUpdate: false,
+            canDelete: false,
+        },
+        attendance_report: {
+            type: 'AttendanceReport',
+            edges: {
+                attendance_records: { vertex: 'attendance_record', many: true, canCreate: false },
+                signup_time: { vertex: 'signup_time', many: true, canCreate: false },
+            },
+            actions: [],
+            canUpdate: false,
+            canDelete: false,
+        },
         attendee: {
             type: 'Attendee',
             edges: {
@@ -70,7 +119,9 @@ export const registrationsGraph = {
         },
         person: {
             type: 'Person',
-            edges: {},
+            edges: {
+                contributed_signups: { vertex: 'signup', many: true, canCreate: false },
+            },
             actions: [],
             canUpdate: false,
             canDelete: false,
@@ -97,9 +148,14 @@ export const registrationsGraph = {
         signup: {
             type: 'Signup',
             edges: {
+                assignment_types: { vertex: 'assignment_type', many: true, canCreate: false },
+                assignments: { vertex: 'assignment', many: true, canCreate: false },
+                attendance_records: { vertex: 'attendance_record', many: true, canCreate: false },
+                attendance_reports: { vertex: 'attendance_report', many: true, canCreate: false },
                 attendees: { vertex: 'attendee', many: true, canCreate: false },
                 campuses: { vertex: 'campus', many: true, canCreate: false },
                 categories: { vertex: 'category', many: true, canCreate: false },
+                contributors: { vertex: 'person', many: true, canCreate: false },
                 next_signup_time: { vertex: 'signup_time', many: true, canCreate: false },
                 registrations: { vertex: 'registration', many: true, canCreate: false },
                 selection_types: { vertex: 'selection_type', many: true, canCreate: false },
@@ -127,6 +183,245 @@ export const registrationsGraph = {
         },
     },
 } as const satisfies ProductGraph;
+
+/**
+ * Type-level schema of {@link Assignment}: attributes, query options, writable fields, and edges.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment
+ */
+export interface AssignmentSchema {
+    type: 'Assignment';
+    attributes: {
+        /** Whether the attendee was placed by auto-assign rather than by an admin. */
+        automatic: boolean | null;
+        created_at: string | null;
+        /**
+         * Query on it to sync only the assignments that changed. Assignments are never edited, so
+         * moving an attendee deletes their assignment and creates a new one with a new id. Keep one
+         * assignment per attendee and assignment type when syncing. Deleted assignments do not show
+         * up this way, so refetch a signup's assignments in full to catch removals.
+         * Page with `page[size]` and `page[after]` rather than `offset` when syncing.
+         */
+        updated_at: string | null;
+    };
+    relationships: 'assignment_area' | 'assignment_type' | 'attendee';
+    includes: 'assignment_area' | 'assignment_type' | 'attendee';
+    related: {
+        assignment_area: 'assignment_area';
+        assignment_type: 'assignment_type';
+        attendee: 'attendee';
+    };
+    where: {
+        updated_at: string | Date;
+    };
+    whereOps: {
+        updated_at: 'gt' | 'gte' | 'lt' | 'lte';
+    };
+    order: 'updated_at';
+    create: {};
+    update: {};
+    delete: false;
+    actions: never;
+    edges: {
+        assignment_area: { vertex: 'assignment_area'; many: true; filters: never; create: false };
+        assignment_type: { vertex: 'assignment_type'; many: true; filters: never; create: false };
+        attendee: { vertex: 'attendee'; many: true; filters: never; create: false };
+    };
+}
+
+/**
+ * Type-level schema of {@link AssignmentArea}: attributes, query options, writable fields, and edges.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment_area
+ */
+export interface AssignmentAreaSchema {
+    type: 'AssignmentArea';
+    attributes: {
+        /**
+         * Unit for `min_age` and `max_age`, `years` or `months`. `null` when the area has no age
+         * restriction.
+         */
+        age_restriction_unit: string | null;
+        /** Maximum number of attendees the area can hold. */
+        capacity: number | null;
+        created_at: string | null;
+        /**
+         * UTC time marking the start of the day attendee ages are measured on. `null` means ages
+         * are measured on the day the attendee is assigned, and always `null` when the area has no
+         * age restriction.
+         */
+        evaluate_age_at: string | null;
+        /**
+         * Gender the area is restricted to. `null` when the area has no gender restriction.
+         */
+        gender: string | null;
+        /**
+         * Oldest age the area accepts, in `age_restriction_unit`. `null` when there is no upper
+         * restriction.
+         */
+        max_age: number | null;
+        /**
+         * Highest grade the area accepts, using the organization's grade numbers in People.
+         * `null` when there is no upper restriction.
+         */
+        max_grade: number | null;
+        /**
+         * Youngest age the area accepts, in `age_restriction_unit`. `null` when there is no
+         * lower restriction.
+         */
+        min_age: number | null;
+        /**
+         * Lowest grade the area accepts, using the organization's grade numbers in People
+         * (0 is kindergarten in the default US grade list). `null` when there is no lower restriction.
+         */
+        min_grade: number | null;
+        /** Name of the assignment area. */
+        name: string | null;
+        updated_at: string | null;
+    };
+    relationships: 'assignment_type';
+    includes: never;
+    related: {
+        assignment_type: 'assignment_type';
+    };
+    where: {};
+    whereOps: {};
+    order: never;
+    create: {};
+    update: {};
+    delete: false;
+    actions: never;
+    edges: {
+        assignments: { vertex: 'assignment'; many: true; filters: never; create: false };
+    };
+}
+
+/**
+ * Type-level schema of {@link AssignmentType}: attributes, query options, writable fields, and edges.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment_type
+ */
+export interface AssignmentTypeSchema {
+    type: 'AssignmentType';
+    attributes: {
+        created_at: string | null;
+        /** Name of the assignment type. */
+        name: string | null;
+        updated_at: string | null;
+    };
+    relationships: never;
+    includes: never;
+    related: {};
+    where: {};
+    whereOps: {};
+    order: never;
+    create: {};
+    update: {};
+    delete: false;
+    actions: never;
+    edges: {
+        assignment_areas: { vertex: 'assignment_area'; many: true; filters: never; create: false };
+    };
+}
+
+/**
+ * Type-level schema of {@link AttendanceRecord}: attributes, query options, writable fields, and edges.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/attendance_record
+ */
+export interface AttendanceRecordSchema {
+    type: 'AttendanceRecord';
+    attributes: {
+        /**
+         * Whether the attendee was marked as attended. `false` means not attended, or not marked
+         * yet while the report's `completed_at` is `null`. Records stay after an attendee
+         * cancels, so check the attendee's `canceled` attribute before counting them as not
+         * attended.
+         */
+        attended: boolean | null;
+        created_at: string | null;
+        /**
+         * Changes when the attendee is marked as attended or not attended. Query on it to sync
+         * only the records that changed. Deleted records and reports do not show up this way, so
+         * refetch a report's records in full to catch removals.
+         * Page with `page[size]` and `page[after]` rather than `offset` when syncing.
+         */
+        updated_at: string | null;
+    };
+    relationships: 'attendance_report' | 'attendee';
+    includes: 'attendance_report' | 'attendee';
+    related: {
+        attendance_report: 'attendance_report';
+        attendee: 'attendee';
+    };
+    where: {
+        attended: boolean;
+        updated_at: string | Date;
+    };
+    whereOps: {
+        updated_at: 'gt' | 'gte' | 'lt' | 'lte';
+    };
+    order: 'updated_at';
+    create: {};
+    update: {};
+    delete: false;
+    actions: never;
+    edges: {
+        attendance_report: { vertex: 'attendance_report'; many: true; filters: never; create: false };
+        attendee: { vertex: 'attendee'; many: true; filters: never; create: false };
+    };
+}
+
+/**
+ * Type-level schema of {@link AttendanceReport}: attributes, query options, writable fields, and edges.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/attendance_report
+ */
+export interface AttendanceReportSchema {
+    type: 'AttendanceReport';
+    attributes: {
+        /**
+         * UTC date and time the attendance is for. On signups with times, it is the start of the
+         * report's signup time, and it follows that time if its start moves. Switching the report
+         * to a different signup time does not change it, so prefer the signup time's `starts_at`
+         * when the report has one. On signups without times, it starts at the creation time
+         * rounded down to the half hour, and admins can edit it. `null` on some older reports.
+         */
+        attendance_taken_at: string | null;
+        /**
+         * UTC date and time attendance on the report was marked complete. Registrations does
+         * not set this yet, so it is `null` for now. Once it is set, a record with `attended`
+         * false means the attendee did not attend rather than not being marked yet.
+         */
+        completed_at: string | null;
+        created_at: string | null;
+        /** Name of the attendance report. */
+        name: string | null;
+        updated_at: string | null;
+    };
+    relationships: 'signup_time';
+    includes: 'signup_time';
+    related: {
+        signup_time: 'signup_time';
+    };
+    where: {
+        attendance_taken_at: string | Date;
+        updated_at: string | Date;
+    };
+    whereOps: {
+        attendance_taken_at: 'gt' | 'gte' | 'lt' | 'lte';
+        updated_at: 'gt' | 'gte' | 'lt' | 'lte';
+    };
+    order: 'created_at' | 'updated_at';
+    create: {};
+    update: {};
+    delete: false;
+    actions: never;
+    edges: {
+        attendance_records: { vertex: 'attendance_record'; many: true; filters: never; create: false };
+        signup_time: { vertex: 'signup_time'; many: true; filters: never; create: false };
+    };
+}
 
 /**
  * Type-level schema of {@link Attendee}: attributes, query options, writable fields, and edges.
@@ -306,6 +601,15 @@ export interface OrganizationSchema {
 export interface PersonSchema {
     type: 'Person';
     attributes: {
+        /**
+         * Whether the person is a Registrations administrator, with access to every signup.
+         * Organization administrators count. Contributors are not administrators.
+         */
+        administrator: boolean | null;
+        /**
+         * Whether the person can search people in Registrations. True for administrators and for
+         * contributors who can edit signups.
+         */
         can_search: boolean | null;
         first_name: string | null;
         last_name: string | null;
@@ -321,7 +625,9 @@ export interface PersonSchema {
     update: {};
     delete: false;
     actions: never;
-    edges: {};
+    edges: {
+        contributed_signups: { vertex: 'signup'; many: true; filters: never; create: false };
+    };
 }
 
 /**
@@ -534,9 +840,14 @@ export interface SignupSchema {
     delete: false;
     actions: never;
     edges: {
+        assignment_types: { vertex: 'assignment_type'; many: true; filters: never; create: false };
+        assignments: { vertex: 'assignment'; many: true; filters: never; create: false };
+        attendance_records: { vertex: 'attendance_record'; many: true; filters: never; create: false };
+        attendance_reports: { vertex: 'attendance_report'; many: true; filters: never; create: false };
         attendees: { vertex: 'attendee'; many: true; filters: 'active' | 'canceled' | 'waitlist'; create: false };
         campuses: { vertex: 'campus'; many: true; filters: never; create: false };
         categories: { vertex: 'category'; many: true; filters: never; create: false };
+        contributors: { vertex: 'person'; many: true; filters: never; create: false };
         next_signup_time: { vertex: 'signup_time'; many: true; filters: never; create: false };
         registrations: { vertex: 'registration'; many: true; filters: never; create: false };
         selection_types: { vertex: 'selection_type'; many: true; filters: 'publicly_available'; create: false };
@@ -628,6 +939,11 @@ export interface SignupTimeSchema {
 
 /** Type-level schema of every Registrations resource, keyed by vertex id. */
 export type RegistrationsSchema = {
+    assignment: AssignmentSchema;
+    assignment_area: AssignmentAreaSchema;
+    assignment_type: AssignmentTypeSchema;
+    attendance_record: AttendanceRecordSchema;
+    attendance_report: AttendanceReportSchema;
     attendee: AttendeeSchema;
     campus: CampusSchema;
     category: CategorySchema;
@@ -646,7 +962,7 @@ export type RegistrationsRoot = {
     attendees: { vertex: 'attendee'; many: true; filters: never; create: false };
     campuses: { vertex: 'campus'; many: true; filters: never; create: false };
     categories: { vertex: 'category'; many: true; filters: never; create: false };
-    people: { vertex: 'person'; many: true; filters: never; create: false };
+    people: { vertex: 'person'; many: true; filters: 'administrators' | 'contributors'; create: false };
     registrations: { vertex: 'registration'; many: true; filters: never; create: false };
     signups: { vertex: 'signup'; many: true; filters: 'archived' | 'unarchived'; create: false };
 };
@@ -654,6 +970,78 @@ export type RegistrationsRoot = {
 type AssertSchema<T extends ProductSchema> = T;
 type AssertRoot<T extends RootSchema> = T;
 type SchemaCheck = [AssertSchema<RegistrationsSchema>, AssertRoot<RegistrationsRoot>];
+
+/**
+ * An `Assignment` places one attendee in one assignment area. Registrations gives each
+ * attendee at most one assignment per assignment type.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment
+ */
+export type Assignment = PcoResource<AssignmentSchema>;
+/**
+ * Attributes of {@link Assignment}.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment
+ */
+export type AssignmentAttributes = AssignmentSchema['attributes'];
+
+/**
+ * An `Assignment_area` is one place attendees can be assigned within an assignment type,
+ * for example "Cabin A". An area can be restricted by gender, and by either grade or age.
+ * Auto-assign only places attendees who meet the restrictions, but admins can place anyone
+ * by hand. Selection type restrictions are not included yet.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment_area
+ */
+export type AssignmentArea = PcoResource<AssignmentAreaSchema>;
+/**
+ * Attributes of {@link AssignmentArea}.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment_area
+ */
+export type AssignmentAreaAttributes = AssignmentAreaSchema['attributes'];
+
+/**
+ * An `Assignment_type` groups a signup's assignment areas, for example "Cabin" or "Bus".
+ * Registrations places each attendee in at most one area per assignment type.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment_type
+ */
+export type AssignmentType = PcoResource<AssignmentTypeSchema>;
+/**
+ * Attributes of {@link AssignmentType}.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/assignment_type
+ */
+export type AssignmentTypeAttributes = AssignmentTypeSchema['attributes'];
+
+/**
+ * An `Attendance_record` is one attendee's entry on an `Attendance_report` roster.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/attendance_record
+ */
+export type AttendanceRecord = PcoResource<AttendanceRecordSchema>;
+/**
+ * Attributes of {@link AttendanceRecord}.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/attendance_record
+ */
+export type AttendanceRecordAttributes = AttendanceRecordSchema['attributes'];
+
+/**
+ * An `Attendance_report` is one instance of taking attendance for a signup. It has an
+ * `Attendance_record` for each attendee on its roster, whether or not they attended.
+ * Attendees without a record were not on the roster, so do not count them as not attended.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/attendance_report
+ */
+export type AttendanceReport = PcoResource<AttendanceReportSchema>;
+/**
+ * Attributes of {@link AttendanceReport}.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/registrations/versions/2025-05-01/vertices/attendance_report
+ */
+export type AttendanceReportAttributes = AttendanceReportSchema['attributes'];
 
 /**
  * An `Attendee` is a person registered for a signup.

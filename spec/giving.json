@@ -120,6 +120,17 @@
           "deprecated": false,
           "details": null,
           "filters": [],
+          "head": "batch_fund",
+          "id": "batchfund-batch-funds",
+          "name": "funds",
+          "path": "/giving/v2/batches/{batch_id}/funds",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
           "head": "person",
           "id": "person-batch-owner",
           "name": "owner",
@@ -186,6 +197,60 @@
           "polymorphic": null
         }
       ],
+      "resourceOnly": false
+    },
+    "batch_fund": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": "The unique identifier for the fund.",
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        },
+        {
+          "description": "Whether a donation designated to this fund can have a `memo`. A donation's `memo` is accepted only when the organization has memo lines turned on and at least one of its designations is to a fund where this is `true`.",
+          "example": true,
+          "name": "memo_line_eligible",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
+          "description": "The name of the fund.",
+          "example": "string",
+          "name": "name",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        }
+      ],
+      "collectionOnly": true,
+      "deprecated": false,
+      "description": "A `Fund` that donations in a `Batch` can be designated to. Anyone who can add donations to the `Batch`, including Counters, can list these, so it carries only what entering a donation needs.\n\nUse the `id` as the `Fund` relationship of a `Designation` when creating a `Donation` in the `Batch`.",
+      "edges": [],
+      "includes": [],
+      "name": "BatchFund",
+      "orders": [],
+      "path": "/giving/v2/batches/{batch_id}/funds",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [
+        {
+          "name": "name",
+          "ops": [],
+          "type": "string"
+        }
+      ],
+      "relationships": [],
       "resourceOnly": false
     },
     "batch_group": {
@@ -1696,6 +1761,17 @@
           "deprecated": false,
           "details": null,
           "filters": [],
+          "head": "payment_method",
+          "id": "paymentmethod-organization-payment_methods",
+          "name": "payment_methods",
+          "path": "/giving/v2/payment_methods",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
           "head": "payment_source",
           "id": "paymentsource-organization-payment_sources",
           "name": "payment_sources",
@@ -1775,7 +1851,7 @@
           "type": "date_time"
         },
         {
-          "description": "For cards only. String representation of the expiration date in the `MM/YYYY` form (without leading zeros). Will be `null` for bank accounts.",
+          "description": "For cards only. String representation of the expiration date in the `MM/YYYY` form (without leading zeros). Will be `null` for bank accounts. Filters compare ISO 8601 dates against the last day of the expiration month, so `where[expiration][gte]=2026-12-01&where[expiration][lte]=2027-02-28` returns cards expiring from December 2026 through February 2027.",
           "example": "2000-01-01",
           "name": "expiration",
           "note": null,
@@ -1799,7 +1875,7 @@
           "type": "string"
         },
         {
-          "description": "For cards, either `credit`, `debit`, `prepaid`, or `unknown`. For bank accounts, either `checking` or `savings`.",
+          "description": "For cards, either `credit`, `debit`, `prepaid`, or `unknown`. For bank accounts, either `checking`, `savings`, or `null`.",
           "example": "string",
           "name": "method_subtype",
           "note": null,
@@ -1807,8 +1883,8 @@
           "type": "string"
         },
         {
-          "description": "Determines whether or not the payment method is a card or bank account.\n\nPossible values: `card`, `us_bank_account`, or `au_becs_debit`",
-          "example": "value",
+          "description": "Determines whether or not the payment method is a card or bank account.\n\nPossible values: `card` or `bank_account`",
+          "example": "string",
           "name": "method_type",
           "note": null,
           "permissionLevel": "public",
@@ -1839,18 +1915,35 @@
           "deprecated": false,
           "details": null,
           "filters": [],
+          "head": "person",
+          "id": "person-paymentmethod-person",
+          "name": "person",
+          "path": "/giving/v2/payment_methods/{payment_method_id}/person",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
           "head": "recurring_donation",
           "id": "recurringdonation-paymentmethod-recurring_donations",
           "name": "recurring_donations",
-          "path": "/giving/v2/people/{person_id}/payment_methods/{payment_method_id}/recurring_donations",
+          "path": "/giving/v2/payment_methods/{payment_method_id}/recurring_donations",
           "post": false,
           "response": "collection"
         }
       ],
-      "includes": [],
+      "includes": [
+        "person"
+      ],
       "name": "PaymentMethod",
-      "orders": [],
-      "path": "/giving/v2/people/{person_id}/payment_methods",
+      "orders": [
+        "created_at",
+        "expiration",
+        "updated_at"
+      ],
+      "path": "/giving/v2/payment_methods",
       "permissions": {
         "canCreate": false,
         "canDestroy": false,
@@ -1859,8 +1952,47 @@
         "edges": [],
         "updateAssignable": []
       },
-      "queries": [],
-      "relationships": [],
+      "queries": [
+        {
+          "name": "created_at",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date_time"
+        },
+        {
+          "name": "expiration",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date"
+        },
+        {
+          "name": "updated_at",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date_time"
+        }
+      ],
+      "relationships": [
+        {
+          "association": "to_one",
+          "graphType": "Person",
+          "name": "person",
+          "note": null,
+          "polymorphic": null
+        }
+      ],
       "resourceOnly": false
     },
     "payment_source": {
@@ -2147,6 +2279,11 @@
           "type": "string"
         },
         {
+          "name": "id",
+          "ops": [],
+          "type": "primary_key"
+        },
+        {
           "name": "last_name",
           "ops": [],
           "type": "string"
@@ -2329,6 +2466,14 @@
       "actions": [],
       "attributes": [
         {
+          "description": "Whether the campaign accepts pledges. A `Pledge` can only be added to a campaign that accepts pledges. Defaults to `true`. Can't be turned off while the campaign has pledges.",
+          "example": true,
+          "name": "accepts_pledges",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
           "description": null,
           "example": "2000-01-01T12:00:00Z",
           "name": "created_at",
@@ -2337,12 +2482,20 @@
           "type": "date_time"
         },
         {
-          "description": null,
+          "description": "Optional. Up to 3,000 characters.",
           "example": "string",
           "name": "description",
           "note": null,
           "permissionLevel": "public",
           "type": "string"
+        },
+        {
+          "description": "How many people gave to the campaign’s fund during its donation period, counting the same donations as `received_total_cents`.\n\nOnly available when requested with the `?fields` param",
+          "example": 1,
+          "name": "donor_count",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
         },
         {
           "description": null,
@@ -2377,12 +2530,68 @@
           "type": "primary_key"
         },
         {
+          "description": "Write only. The ID of an image uploaded to https://upload.planningcenteronline.com/v2/files to show on the campaign’s page, or `null` to remove it. JPEG, PNG or GIF. Read it back with `image_url`.",
+          "example": "string",
+          "name": "image",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": "The image shown on the campaign’s page in Church Center.",
+          "example": "string",
+          "name": "image_url",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
           "description": null,
           "example": "string",
           "name": "name",
           "note": null,
           "permissionLevel": "public",
           "type": "string"
+        },
+        {
+          "description": "How much of the campaign’s progress donors see in Church Center: `received` (the total received), `received_and_goal` (the total received and the goal) or `none`. A donor’s own pledge progress always shows. `received_and_goal` requires a goal. Defaults to `none`. When sent with `show_goal_in_church_center`, `progress_visibility` wins.\n\nPossible values: `received`, `received_and_goal`, or `none`",
+          "example": "value",
+          "name": "progress_visibility",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": "The link to the campaign’s page in Church Center.",
+          "example": "string",
+          "name": "public_url",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": "Whether the campaign’s page is public in Church Center. Anyone with the link can see a public page. Can only be turned on while Giving is enabled in Church Center.",
+          "example": true,
+          "name": "published",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
+          "description": "When the campaign’s page was made public. Cleared when the page is made private.",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "published_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": "The total given to the campaign’s fund during its donation period. Only donations that succeeded count, not ones that are pending, failed, refunded or in dispute. A campaign with a campus only counts donations from that campus.\n\nOnly available when requested with the `?fields` param",
+          "example": 1,
+          "name": "received_total_cents",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
         },
         {
           "description": null,
@@ -2401,9 +2610,17 @@
           "type": "integer"
         },
         {
-          "description": "In addition to seeing their personal pledge progress within their donor profile, this option allows donors to see the the collective progress towards the campaign’s overall goal (if set).",
+          "description": "Whether donors see the campaign’s goal in Church Center. Requires a goal. Setting it to `true` sets `progress_visibility` to `received_and_goal`. Setting it to `false` on a campaign that shows its goal sets `progress_visibility` to `none`, and changes nothing on a campaign that doesn’t.",
           "example": true,
           "name": "show_goal_in_church_center",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
+          "description": "Whether the campaign’s page shows the total pledged. Only applies when the campaign accepts pledges.",
+          "example": true,
+          "name": "show_pledged_total",
           "note": null,
           "permissionLevel": "public",
           "type": "boolean"
@@ -2466,28 +2683,43 @@
         "canDestroy": true,
         "canUpdate": true,
         "createAssignable": [
+          "accepts_pledges",
           "description",
           "ends_at",
           "fund_id",
           "goal_cents",
+          "image",
           "name",
+          "progress_visibility",
+          "published",
           "show_goal_in_church_center",
+          "show_pledged_total",
           "starts_at"
         ],
         "edges": [
           "pledgecampaign-organization-pledge_campaigns"
         ],
         "updateAssignable": [
+          "accepts_pledges",
           "description",
           "ends_at",
           "fund_id",
           "goal_cents",
+          "image",
           "name",
+          "progress_visibility",
+          "published",
           "show_goal_in_church_center",
+          "show_pledged_total",
           "starts_at"
         ]
       },
       "queries": [
+        {
+          "name": "accepts_pledges",
+          "ops": [],
+          "type": "boolean"
+        },
         {
           "name": "ends_at",
           "ops": [
