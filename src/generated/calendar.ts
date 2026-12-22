@@ -51,12 +51,22 @@ export const calendarGraph = {
             type: 'Calendar',
             edges: {
                 approval_groups: { vertex: 'resource_approval_group', many: true, canCreate: false },
+                calendar_access_grants: { vertex: 'calendar_access_grant', many: true, canCreate: false },
                 events: { vertex: 'event', many: true, canCreate: false },
             },
             actions: [],
             canUpdate: false,
             canDelete: false,
             canonicalPath: '/calendar/v2/calendars',
+        },
+        calendar_access_grant: {
+            type: 'CalendarAccessGrant',
+            edges: {
+                grantee: { vertex: 'person', many: true, canCreate: false },
+            },
+            actions: [],
+            canUpdate: false,
+            canDelete: false,
         },
         conflict: {
             type: 'Conflict',
@@ -412,7 +422,36 @@ export interface Calendar2Schema {
     actions: never;
     edges: {
         approval_groups: { vertex: 'resource_approval_group'; many: true; filters: never; create: false };
+        calendar_access_grants: { vertex: 'calendar_access_grant'; many: true; filters: never; create: false };
         events: { vertex: 'event'; many: true; filters: never; create: false };
+    };
+}
+
+/**
+ * Type-level schema of {@link CalendarAccessGrant}: attributes, query options, writable fields, and edges.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/calendar/versions/2026-06-22/vertices/calendar_access_grant
+ */
+export interface CalendarAccessGrantSchema {
+    type: 'CalendarAccessGrant';
+    attributes: {
+        /** When the person was granted access to the calendar */
+        created_at: string | null;
+    };
+    relationships: 'grantee';
+    includes: 'grantee';
+    related: {
+        grantee: 'person';
+    };
+    where: {};
+    whereOps: {};
+    order: never;
+    create: {};
+    update: {};
+    delete: false;
+    actions: never;
+    edges: {
+        grantee: { vertex: 'person'; many: true; filters: never; create: false };
     };
 }
 
@@ -1031,6 +1070,13 @@ export interface OrganizationSchema {
 export interface PersonSchema {
     type: 'Person';
     attributes: {
+        /**
+         * Indicates whether an approval group of the person approves event requests from a form or a calendar
+         *
+         *
+         * Only available when requested with the `?fields` param
+         */
+        approves_event_requests: boolean | null;
         /** Path to where the avatar image is stored */
         avatar_url: string | null;
         /** Indicates whether the person can edit other people */
@@ -1920,6 +1966,7 @@ export interface TagGroupSchema {
 export type CalendarSchema = {
     attachment: AttachmentSchema;
     calendar: Calendar2Schema;
+    calendar_access_grant: CalendarAccessGrantSchema;
     conflict: ConflictSchema;
     containing_resource: ContainingResourceSchema;
     event: EventSchema;
@@ -2060,6 +2107,20 @@ export type Calendar2 = PcoResource<Calendar2Schema>;
  * @see https://api.planningcenteronline.com/docs/apps/calendar/versions/2026-06-22/vertices/calendar
  */
 export type Calendar2Attributes = Calendar2Schema['attributes'];
+
+/**
+ * Grants a specific person access to a Calendar whose access is restricted.
+ * Only event administrators can read a calendar's grants.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/calendar/versions/2026-06-22/vertices/calendar_access_grant
+ */
+export type CalendarAccessGrant = PcoResource<CalendarAccessGrantSchema>;
+/**
+ * Attributes of {@link CalendarAccessGrant}.
+ *
+ * @see https://api.planningcenteronline.com/docs/apps/calendar/versions/2026-06-22/vertices/calendar_access_grant
+ */
+export type CalendarAccessGrantAttributes = CalendarAccessGrantSchema['attributes'];
 
 /**
  * A conflict between two events caused by overlapping event resource

@@ -283,33 +283,43 @@ export interface CampusSchema {
 export interface EnrollmentSchema {
     type: 'Enrollment';
     attributes: {
-        /** Whether or not enrollment has been closed automatically due to set limits */
+        /**
+         * Whether or not enrollment has been closed automatically because a limit was reached or the group was archived
+         */
         auto_closed: boolean | null;
-        /** Brief description as to which limit automatically closed enrollment */
+        /**
+         * Brief description of why enrollment was closed automatically (date limit, member limit, or archived). `null` when enrollment wasn't closed automatically
+         */
         auto_closed_reason: string | null;
         /**
          * Custom message displayed on Church Center when enrollment is closed. When blank, a default message is shown.
          */
         closed_message: string | null;
-        /** Date when enrollment should automatically close */
+        /**
+         * Date when enrollment should automatically close. `null` means there is no date limit
+         */
         date_limit: string | null;
         /** Whether or not the `date_limit` has been reached */
         date_limit_reached: boolean | null;
-        /** Total number of members allowed before enrollment should automatically close */
+        /**
+         * Total number of members allowed before enrollment should automatically close. `null` means there is no limit
+         */
         member_limit: number | null;
         /** Number of members that, once exceeded, sends an alert to administrators. */
         member_limit_alert: number | null;
         /** Whether or not pending membership requests count toward the `member_limit`. */
         member_limit_include_pending: boolean | null;
-        /** Whether or not the `member_limit` has been reached */
+        /**
+         * Whether or not the `member_limit` has been reached. Includes pending membership requests when `member_limit_include_pending` is `true`
+         */
         member_limit_reached: boolean | null;
         /**
          * Current enrollment status. Possible values:
          *
-         * * `open` - strategy is not `closed` and no limits have been reached
-         * * `closed` - strategy is `closed` _or_ limits have been reached
-         * * `full` - member limit has been reached
-         * * `private` - group is unlisted
+         * * `open` - accepting members
+         * * `closed` - strategy is `closed` or the `date_limit` has passed
+         * * `full` - the `member_limit` has been reached
+         * * `private` - the group is private or archived
          */
         status: string | null;
         /**
@@ -340,17 +350,16 @@ export interface EnrollmentSchema {
 export interface EventSchema {
     type: 'Event';
     attributes: {
-        /** The date and time leaders were last asked to take attendance for this event. */
+        /**
+         * The date and time leaders were last asked to take attendance for this event. `null` if they haven't been asked, or if the event was rescheduled since they were last asked.
+         */
         attendance_last_requested_at: string | null;
         /**
-         * This is a group setting that applies to all the events in the group.
-         * If selected, an email will be sent to the primary email address of the group leader
-         * 60 minutes before the event start time, asking them to report attendance.
+         * This is a group setting that applies to all the events in the group. If `true`, group leaders and attendance takers are emailed shortly before the event starts, asking them to report attendance.
          */
         attendance_requests_enabled: boolean | null;
         /**
-         * If `true`, we send an event remind some specified time before the event starts
-         * to all members in the group.
+         * If `true`, an event reminder will be sent to all members of the group before the event starts.
          */
         automated_reminder_enabled: boolean | null;
         /** Whether or not the event has been canceled. */
@@ -361,7 +370,9 @@ export interface EventSchema {
         description: string | null;
         /** The date and time the event ends. */
         ends_at: string | null;
-        /** The image for the event. */
+        /**
+         * A hash of event image URLs. The keys are `thumbnail`, `medium`, and `original`. Repeating events use the image set on their series.
+         */
         image: Record<string, unknown> | null;
         /** Either "physical" or "virtual". */
         location_type_preference: string | null;
@@ -371,7 +382,9 @@ export interface EventSchema {
         name: string | null;
         /** `true` if reminders have been sent for this event. Otherwise `false`. */
         reminders_sent: boolean | null;
-        /** The date and time reminders were sent for this event. */
+        /**
+         * The date and time a reminder was most recently sent for this event. `null` if no reminder has been sent, or if the automated reminder time changed since the last one was sent.
+         */
         reminders_sent_at: string | null;
         /** `true` if the event is a repeating event. Otherwise `false`. */
         repeating: boolean | null;
@@ -384,13 +397,11 @@ export interface EventSchema {
         /** The date and time the event starts. */
         starts_at: string | null;
         /**
-         * The URL for the virtual location. Typically we don't show this URL unless
-         * unless the location_type_preference is "virtual".
+         * The URL for the virtual location. Only visible to administrators and members of the group; otherwise `null`.
          */
         virtual_location_url: string | null;
         /**
-         * The number of visitors who attended the event. These are people who are not
-         * members of the group.
+         * The number of unnamed visitors counted at the event, in addition to visitors recorded individually as attendances. `null` if never set.
          */
         visitors_count: number | null;
     };
@@ -443,6 +454,7 @@ export interface EventNoteSchema {
     relationships: 'annotatable' | 'owner';
     includes: 'owner';
     related: {
+        annotatable: 'event';
         owner: 'owner';
     };
     where: {};
@@ -489,6 +501,7 @@ export interface GroupSchema {
         /**
          * If a contact_email is provided, we will display a contact button on the public page
          * where potential members can ask questions before joining the group.
+         * May contain multiple comma-separated email addresses.
          */
         contact_email: string | null;
         /** The date and time the group was created. */
@@ -507,7 +520,10 @@ export interface GroupSchema {
          * A boolean representing whether or not direct messages are enabled for the group.
          */
         direct_messages_enabled: boolean | null;
-        /** Whether or not events are visible to the public on Church Center */
+        /**
+         * Whether or not the group's events are visible to non-members on Church Center.
+         * Only takes effect when the group itself is viewable on Church Center.
+         */
         events_listed: boolean | null;
         /**
          * The visibility of events for the group.
@@ -536,7 +552,10 @@ export interface GroupSchema {
          * Possible values: `physical` or `virtual`
          */
         location_type_preference: string | null;
-        /** Whether or not group members can see other members' info */
+        /**
+         * Whether or not the member list is hidden from other members.
+         * When `true`, only leaders can see who is in the group.
+         */
         members_are_confidential: boolean | null;
         /**
          * Whether or not members, not just leaders, can start new conversations in the group's Chat.
@@ -549,7 +568,10 @@ export interface GroupSchema {
         memberships_count: number | null;
         /** The name/title of the group. */
         name: string | null;
-        /** The public URL for the group on Church Center. */
+        /**
+         * The public URL for the group on Church Center.
+         * `null` when the group isn't viewable on Church Center, for example when it's private or archived.
+         */
         public_church_center_web_url: string | null;
         /**
          * Whether or not the group's meeting schedule is displayed on its public Church Center page.
@@ -562,6 +584,7 @@ export interface GroupSchema {
         /**
          * A text summary of the group's typical meeting schedule.
          * Can be a string like "Sundays at 9:30am" or "Every other Tuesday at 7pm".
+         * If the group has a structured meeting schedule, this returns a summary of it instead.
          */
         schedule: string | null;
         /**
@@ -634,6 +657,7 @@ export interface GroupSchema {
         /**
          * A text summary of the group's typical meeting schedule.
          * Can be a string like "Sundays at 9:30am" or "Every other Tuesday at 7pm".
+         * If the group has a structured meeting schedule, this returns a summary of it instead.
          */
         schedule?: string | null;
         /**
@@ -755,9 +779,11 @@ export interface GroupTypeSchema {
          * Ex: "#4fd2e3"
          */
         color: string | null;
-        /** A JSON object of default settings for groups of this type. */
+        /**
+         * A JSON object of default settings for groups of this type. Only returned to administrators and managers of this group type.
+         */
         default_group_settings: string | null;
-        /** A description of the group type */
+        /** A description of the group type. Can contain HTML markup. */
         description: string | null;
         /**
          * `true` if group leaders can enable or disable Chat for their groups. Otherwise `false`.
@@ -767,7 +793,7 @@ export interface GroupTypeSchema {
         name: string | null;
         /** The position of the group type in relation to other group types. */
         position: number | null;
-        /** The public URL for the group on Church Center. */
+        /** The public URL for the group type's list of groups on Church Center. */
         public_church_center_web_url: string | null;
     };
     relationships: never;
@@ -1032,7 +1058,7 @@ export interface PersonSchema {
     actions: never;
     edges: {
         /** events of groups which this person is a member */
-        events: { vertex: 'event'; many: true; filters: 'canceled' | 'not_canceled'; create: false };
+        events: { vertex: 'event'; many: true; filters: 'canceled' | 'not_canceled' | 'rsvp_response'; create: false };
         /** groups of which this person is a member */
         groups: { vertex: 'group'; many: true; filters: never; create: false };
         /** memberships for this person */
@@ -1056,7 +1082,12 @@ export interface ResourceSchema {
         name: string | null;
         /** Either `FileResource` or `LinkResource` */
         type: string | null;
-        /** Possible values: `leaders` or `members` */
+        /**
+         * Who can see this resource within its groups: `leaders` only, or all `members`.
+         *
+         *
+         * Possible values: `leaders` or `members`
+         */
         visibility: string | null;
     };
     relationships: 'created_by';
@@ -1123,7 +1154,7 @@ export interface TagSchema {
     attributes: {
         /** The name of the tag */
         name: string | null;
-        /** The position of the tag in relation to other tags */
+        /** The position of the tag in relation to other tags in the same tag group */
         position: number | null;
     };
     relationships: 'tag_group';

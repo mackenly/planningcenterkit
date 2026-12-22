@@ -7,6 +7,587 @@
   "title": "Registrations",
   "version": "2025-05-01",
   "vertices": {
+    "assignment": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": "Whether the attendee was placed by auto-assign rather than by an admin.",
+          "example": true,
+          "name": "automatic",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "created_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": null,
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        },
+        {
+          "description": "Query on it to sync only the assignments that changed. Assignments are never edited, so\nmoving an attendee deletes their assignment and creates a new one with a new id. Keep one\nassignment per attendee and assignment type when syncing. Deleted assignments do not show\nup this way, so refetch a signup's assignments in full to catch removals.\nPage with `page[size]` and `page[after]` rather than `offset` when syncing.",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "updated_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        }
+      ],
+      "collectionOnly": false,
+      "deprecated": false,
+      "description": "An `Assignment` places one attendee in one assignment area. Registrations gives each\nattendee at most one assignment per assignment type.",
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "assignment_area",
+          "id": "assignmentarea-assignment-assignment_area",
+          "name": "assignment_area",
+          "path": "/registrations/v2/signups/{signup_id}/assignments/{assignment_id}/assignment_area",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "assignment_type",
+          "id": "assignmenttype-assignment-assignment_type",
+          "name": "assignment_type",
+          "path": "/registrations/v2/signups/{signup_id}/assignments/{assignment_id}/assignment_type",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "attendee",
+          "id": "attendee-assignment-attendee",
+          "name": "attendee",
+          "path": "/registrations/v2/signups/{signup_id}/assignments/{assignment_id}/attendee",
+          "post": false,
+          "response": "collection"
+        }
+      ],
+      "includes": [
+        "assignment_area",
+        "assignment_type",
+        "attendee"
+      ],
+      "name": "Assignment",
+      "orders": [
+        "updated_at"
+      ],
+      "path": "/registrations/v2/signups/{signup_id}/assignments",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [
+        {
+          "name": "updated_at",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date_time"
+        }
+      ],
+      "relationships": [
+        {
+          "association": "to_one",
+          "graphType": "AssignmentArea",
+          "name": "assignment_area",
+          "note": null,
+          "polymorphic": null
+        },
+        {
+          "association": "to_one",
+          "graphType": "AssignmentType",
+          "name": "assignment_type",
+          "note": null,
+          "polymorphic": null
+        },
+        {
+          "association": "to_one",
+          "graphType": "Attendee",
+          "name": "attendee",
+          "note": null,
+          "polymorphic": null
+        }
+      ],
+      "resourceOnly": false
+    },
+    "assignment_area": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": "Unit for `min_age` and `max_age`, `years` or `months`. `null` when the area has no age\nrestriction.",
+          "example": "string",
+          "name": "age_restriction_unit",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": "Maximum number of attendees the area can hold.",
+          "example": 1,
+          "name": "capacity",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "created_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": "UTC time marking the start of the day attendee ages are measured on. `null` means ages\nare measured on the day the attendee is assigned, and always `null` when the area has no\nage restriction.",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "evaluate_age_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": "Gender the area is restricted to. `null` when the area has no gender restriction.",
+          "example": "string",
+          "name": "gender",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": null,
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        },
+        {
+          "description": "Oldest age the area accepts, in `age_restriction_unit`. `null` when there is no upper\nrestriction.",
+          "example": 1,
+          "name": "max_age",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
+        },
+        {
+          "description": "Highest grade the area accepts, using the organization's grade numbers in People.\n`null` when there is no upper restriction.",
+          "example": 1,
+          "name": "max_grade",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
+        },
+        {
+          "description": "Youngest age the area accepts, in `age_restriction_unit`. `null` when there is no\nlower restriction.",
+          "example": 1,
+          "name": "min_age",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
+        },
+        {
+          "description": "Lowest grade the area accepts, using the organization's grade numbers in People\n(0 is kindergarten in the default US grade list). `null` when there is no lower restriction.",
+          "example": 1,
+          "name": "min_grade",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "integer"
+        },
+        {
+          "description": "Name of the assignment area.",
+          "example": "string",
+          "name": "name",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "updated_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        }
+      ],
+      "collectionOnly": false,
+      "deprecated": false,
+      "description": "An `Assignment_area` is one place attendees can be assigned within an assignment type,\nfor example \"Cabin A\". An area can be restricted by gender, and by either grade or age.\nAuto-assign only places attendees who meet the restrictions, but admins can place anyone\nby hand. Selection type restrictions are not included yet.",
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "assignment",
+          "id": "assignment-assignmentarea-assignments",
+          "name": "assignments",
+          "path": "/registrations/v2/signups/{signup_id}/assignment_types/{assignment_type_id}/assignment_areas/{assignment_area_id}/assignments",
+          "post": false,
+          "response": "collection"
+        }
+      ],
+      "includes": [],
+      "name": "AssignmentArea",
+      "orders": [],
+      "path": "/registrations/v2/signups/{signup_id}/assignment_types/{assignment_type_id}/assignment_areas",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [],
+      "relationships": [
+        {
+          "association": "to_one",
+          "graphType": "AssignmentType",
+          "name": "assignment_type",
+          "note": null,
+          "polymorphic": null
+        }
+      ],
+      "resourceOnly": false
+    },
+    "assignment_type": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "created_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": null,
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        },
+        {
+          "description": "Name of the assignment type.",
+          "example": "string",
+          "name": "name",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "updated_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        }
+      ],
+      "collectionOnly": false,
+      "deprecated": false,
+      "description": "An `Assignment_type` groups a signup's assignment areas, for example \"Cabin\" or \"Bus\".\nRegistrations places each attendee in at most one area per assignment type.",
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "assignment_area",
+          "id": "assignmentarea-assignmenttype-assignment_areas",
+          "name": "assignment_areas",
+          "path": "/registrations/v2/signups/{signup_id}/assignment_types/{assignment_type_id}/assignment_areas",
+          "post": false,
+          "response": "collection"
+        }
+      ],
+      "includes": [],
+      "name": "AssignmentType",
+      "orders": [],
+      "path": "/registrations/v2/signups/{signup_id}/assignment_types",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [],
+      "relationships": [],
+      "resourceOnly": false
+    },
+    "attendance_record": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": "Whether the attendee was marked as attended. `false` means not attended, or not marked\nyet while the report's `completed_at` is `null`. Records stay after an attendee\ncancels, so check the attendee's `canceled` attribute before counting them as not\nattended.",
+          "example": true,
+          "name": "attended",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "created_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": null,
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        },
+        {
+          "description": "Changes when the attendee is marked as attended or not attended. Query on it to sync\nonly the records that changed. Deleted records and reports do not show up this way, so\nrefetch a report's records in full to catch removals.\nPage with `page[size]` and `page[after]` rather than `offset` when syncing.",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "updated_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        }
+      ],
+      "collectionOnly": false,
+      "deprecated": false,
+      "description": "An `Attendance_record` is one attendee's entry on an `Attendance_report` roster.",
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "attendance_report",
+          "id": "attendancereport-attendancerecord-attendance_report",
+          "name": "attendance_report",
+          "path": "/registrations/v2/signups/{signup_id}/attendance_records/{attendance_record_id}/attendance_report",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "attendee",
+          "id": "attendee-attendancerecord-attendee",
+          "name": "attendee",
+          "path": "/registrations/v2/signups/{signup_id}/attendance_records/{attendance_record_id}/attendee",
+          "post": false,
+          "response": "collection"
+        }
+      ],
+      "includes": [
+        "attendance_report",
+        "attendee"
+      ],
+      "name": "AttendanceRecord",
+      "orders": [
+        "updated_at"
+      ],
+      "path": "/registrations/v2/signups/{signup_id}/attendance_records",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [
+        {
+          "name": "attended",
+          "ops": [],
+          "type": "boolean"
+        },
+        {
+          "name": "updated_at",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date_time"
+        }
+      ],
+      "relationships": [
+        {
+          "association": "to_one",
+          "graphType": "AttendanceReport",
+          "name": "attendance_report",
+          "note": null,
+          "polymorphic": null
+        },
+        {
+          "association": "to_one",
+          "graphType": "Attendee",
+          "name": "attendee",
+          "note": null,
+          "polymorphic": null
+        }
+      ],
+      "resourceOnly": false
+    },
+    "attendance_report": {
+      "actions": [],
+      "attributes": [
+        {
+          "description": "UTC date and time the attendance is for. On signups with times, it is the start of the\nreport's signup time, and it follows that time if its start moves. Switching the report\nto a different signup time does not change it, so prefer the signup time's `starts_at`\nwhen the report has one. On signups without times, it starts at the creation time\nrounded down to the half hour, and admins can edit it. `null` on some older reports.",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "attendance_taken_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": "UTC date and time attendance on the report was marked complete. Registrations does\nnot set this yet, so it is `null` for now. Once it is set, a record with `attended`\nfalse means the attendee did not attend rather than not being marked yet.",
+          "example": "2000-01-01T12:00:00Z",
+          "name": "completed_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "created_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        },
+        {
+          "description": null,
+          "example": "primary_key",
+          "name": "id",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "primary_key"
+        },
+        {
+          "description": "Name of the attendance report.",
+          "example": "string",
+          "name": "name",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "string"
+        },
+        {
+          "description": null,
+          "example": "2000-01-01T12:00:00Z",
+          "name": "updated_at",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "date_time"
+        }
+      ],
+      "collectionOnly": false,
+      "deprecated": false,
+      "description": "An `Attendance_report` is one instance of taking attendance for a signup. It has an\n`Attendance_record` for each attendee on its roster, whether or not they attended.\nAttendees without a record were not on the roster, so do not count them as not attended.",
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "attendance_record",
+          "id": "attendancerecord-attendancereport-attendance_records",
+          "name": "attendance_records",
+          "path": "/registrations/v2/signups/{signup_id}/attendance_reports/{attendance_report_id}/attendance_records",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "signup_time",
+          "id": "signuptime-attendancereport-signup_time",
+          "name": "signup_time",
+          "path": "/registrations/v2/signups/{signup_id}/attendance_reports/{attendance_report_id}/signup_time",
+          "post": false,
+          "response": "collection"
+        }
+      ],
+      "includes": [
+        "signup_time"
+      ],
+      "name": "AttendanceReport",
+      "orders": [
+        "created_at",
+        "updated_at"
+      ],
+      "path": "/registrations/v2/signups/{signup_id}/attendance_reports",
+      "permissions": {
+        "canCreate": false,
+        "canDestroy": false,
+        "canUpdate": false,
+        "createAssignable": [],
+        "edges": [],
+        "updateAssignable": []
+      },
+      "queries": [
+        {
+          "name": "attendance_taken_at",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date_time"
+        },
+        {
+          "name": "updated_at",
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "type": "date_time"
+        }
+      ],
+      "relationships": [
+        {
+          "association": "to_one",
+          "graphType": "SignupTime",
+          "name": "signup_time",
+          "note": null,
+          "polymorphic": null
+        }
+      ],
+      "resourceOnly": false
+    },
     "attendee": {
       "actions": [],
       "attributes": [
@@ -439,7 +1020,10 @@
         {
           "deprecated": false,
           "details": null,
-          "filters": [],
+          "filters": [
+            "administrators",
+            "contributors"
+          ],
           "head": "person",
           "id": "person-organization-people",
           "name": "people",
@@ -493,7 +1077,15 @@
       "actions": [],
       "attributes": [
         {
-          "description": null,
+          "description": "Whether the person is a Registrations administrator, with access to every signup.\nOrganization administrators count. Contributors are not administrators.",
+          "example": true,
+          "name": "administrator",
+          "note": null,
+          "permissionLevel": "public",
+          "type": "boolean"
+        },
+        {
+          "description": "Whether the person can search people in Registrations. True for administrators and for\ncontributors who can edit signups.",
           "example": true,
           "name": "can_search",
           "note": null,
@@ -536,7 +1128,19 @@
       "collectionOnly": false,
       "deprecated": false,
       "description": null,
-      "edges": [],
+      "edges": [
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "signup",
+          "id": "signup-person-contributed_signups",
+          "name": "contributed_signups",
+          "path": "/registrations/v2/people/{person_id}/contributed_signups",
+          "post": false,
+          "response": "collection"
+        }
+      ],
       "includes": [],
       "name": "Person",
       "orders": [],
@@ -929,6 +1533,50 @@
         {
           "deprecated": false,
           "details": null,
+          "filters": [],
+          "head": "assignment_type",
+          "id": "assignmenttype-signup-assignment_types",
+          "name": "assignment_types",
+          "path": "/registrations/v2/signups/{signup_id}/assignment_types",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "assignment",
+          "id": "assignment-signup-assignments",
+          "name": "assignments",
+          "path": "/registrations/v2/signups/{signup_id}/assignments",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "attendance_record",
+          "id": "attendancerecord-signup-attendance_records",
+          "name": "attendance_records",
+          "path": "/registrations/v2/signups/{signup_id}/attendance_records",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "attendance_report",
+          "id": "attendancereport-signup-attendance_reports",
+          "name": "attendance_reports",
+          "path": "/registrations/v2/signups/{signup_id}/attendance_reports",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
           "filters": [
             "active",
             "canceled",
@@ -960,6 +1608,17 @@
           "id": "category-signup-categories",
           "name": "categories",
           "path": "/registrations/v2/signups/{signup_id}/categories",
+          "post": false,
+          "response": "collection"
+        },
+        {
+          "deprecated": false,
+          "details": null,
+          "filters": [],
+          "head": "person",
+          "id": "person-signup-contributors",
+          "name": "contributors",
+          "path": "/registrations/v2/signups/{signup_id}/contributors",
           "post": false,
           "response": "collection"
         },
